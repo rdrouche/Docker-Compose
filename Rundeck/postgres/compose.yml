@@ -1,0 +1,19 @@
+services:
+  rundeck:
+    image: rundeck/rundeck:${RUNDECK_VERSION:-6.3.0}
+    ports:
+      - "4440:4440"
+    environment:
+      RUNDECK_GRAILS_URL: ${RUNDECK_GRAILS_URL}
+      RUNDECK_DATABASE_DRIVER: org.postgresql.Driver
+      RUNDECK_DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      RUNDECK_DATABASE_USERNAME: ${POSTGRES_USER}
+      RUNDECK_DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - postgres
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
