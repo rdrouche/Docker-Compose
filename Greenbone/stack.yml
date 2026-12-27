@@ -1,0 +1,31 @@
+app:
+  name: Greenbone (OpenVAS)
+  description: "Scanner de vulnérabilités réseau. Le premier chargement des signatures prend plusieurs dizaines de minutes. Compte par défaut : admin / admin, à changer aussitôt."
+  tags: [sécurité, vulnérabilités, openvas]
+
+groups:
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  GREENBONE_BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "0.0.0.0 pour ouvrir au réseau."
+    description_en: "0.0.0.0 to open it to the network."
+    default: "127.0.0.1"
+    group: net
+  GREENBONE_HTTPS_PORT:
+    type: port
+    label: Port HTTPS publié
+    label_en: Published HTTPS port
+    default: 443
+    group: net
+  GREENBONE_PORT:
+    type: port
+    label: Port 9392 publié
+    label_en: Published 9392 port
+    default: 9392
+    group: net
+
+web: { service: nginx, port: 9392 }

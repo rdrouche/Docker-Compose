@@ -1,0 +1,24 @@
+app:
+  name: Jenkins
+  description: "Serveur d'intégration continue. Mot de passe initial : docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword."
+  tags: [ci/cd, automatisation]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  JENKINS_TAG:
+    type: text
+    label: "Version de l'image Jenkins"
+    label_en: Jenkins image tag
+    default: latest
+    group: gen
+  JENKINS_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 35080
+    group: net
+
+web: { service: jenkins, port: 8080 }

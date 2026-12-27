@@ -1,0 +1,115 @@
+app:
+  name: BunkerWeb
+  description: "Pare-feu applicatif web (WAF) basé sur Nginx, avec interface d'administration, planificateur et base MariaDB. L'assistant d'installation est servi au premier accès."
+  tags: [waf, reverse proxy, nginx, sécurité]
+
+groups:
+  gen: { label: Général, label_en: General }
+  db: { label: Base de données, label_en: Database }
+  app: { label: Application, label_en: Application }
+
+vars:
+  GLOBAL_VERSION:
+    type: text
+    label: "Version de l'image BunkerWeb"
+    label_en: BunkerWeb image tag
+    default: "1.6.4"
+    group: gen
+  MARIADB_VERSION:
+    type: text
+    label: "Version de l'image MariaDB"
+    label_en: MariaDB image tag
+    default: "11"
+    group: gen
+  BW_DB_PASSWORD:
+    type: password
+    label: Mot de passe de la base
+    label_en: Database password
+    required: true
+    gen: alpha-24
+    group: db
+  MYSQL_DATABASE:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    description: "Ne pas changer : utilisé par l'adresse de connexion du compose."
+    description_en: "Do not change: used by the connection URL in the compose file."
+    default: db
+    services: [bw-db]
+    group: db
+  MYSQL_USER:
+    type: text
+    label: Utilisateur de la base
+    label_en: Database user
+    description: "Ne pas changer : utilisé par l'adresse de connexion du compose."
+    description_en: "Do not change: used by the connection URL in the compose file."
+    default: bunkerweb
+    services: [bw-db]
+    group: db
+  MYSQL_RANDOM_ROOT_PASSWORD:
+    type: text
+    label: Mot de passe root aléatoire
+    label_en: Random root password
+    default: "yes"
+    services: [bw-db]
+    group: db
+  API_WHITELIST_IP:
+    type: text
+    label: "Adresses autorisées sur l'API interne"
+    label_en: Addresses allowed on the internal API
+    default: "127.0.0.0/8 10.150.250.0/24"
+    group: app
+  BUNKERWEB_INSTANCES:
+    type: text
+    label: Instances pilotées
+    label_en: Managed instances
+    default: bunkerweb
+    services: [bw-scheduler]
+    group: app
+  MULTISITE:
+    type: bool
+    label: Plusieurs sites
+    label_en: Multiple sites
+    default: true
+    true_value: "yes"
+    false_value: "no"
+    services: [bw-scheduler]
+    group: app
+  SERVE_FILES:
+    type: bool
+    label: Servir des fichiers statiques
+    label_en: Serve static files
+    default: false
+    true_value: "yes"
+    false_value: "no"
+    services: [bw-scheduler]
+    group: app
+  SERVER_NAME:
+    type: text
+    label: Sites déclarés au démarrage
+    label_en: Sites declared at startup
+    description: "Vide : les sites se créent dans l'interface."
+    description_en: "Empty: sites are created in the web interface."
+    default: ""
+    services: [bw-scheduler]
+    group: app
+  UI_HOST:
+    type: text
+    label: "Adresse interne de l'interface"
+    label_en: Internal address of the UI
+    default: "http://bw-ui:7000"
+    services: [bw-scheduler]
+    group: app
+
+env_files:
+  common: env/global.env
+  bw-scheduler: env/bw-scheduler.env
+  bw-ui: env/bw-ui.env
+  bw-db: env/bw-db.env
+files:
+  dirs:
+    - ssl
+    - bw-data
+override:
+  proxy: false
+  note: BunkerWeb est lui-même le reverse proxy

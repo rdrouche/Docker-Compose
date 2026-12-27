@@ -1,0 +1,34 @@
+app:
+  name: Rundeck
+  description: Automatisation de tâches et de scripts sur vos serveurs, planifiés ou à la demande.
+  tags: [automatisation, ordonnanceur]
+stacks:
+  postgres: PostgreSQL
+  mysql: MariaDB
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  RUNDECK_VERSION:
+    type: text
+    label: "Version de l'image Rundeck"
+    label_en: Rundeck image tag
+    default: "6.3.0"
+    group: gen
+  RUNDECK_GRAILS_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "http://rundeck.domain.tld:4440"
+    group: net
+  RUNDECK_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 4440
+    group: net
+
+web: { service: rundeck, port: 4440 }

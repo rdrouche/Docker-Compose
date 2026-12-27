@@ -1,11 +1,7 @@
 services:
   coturn:
-    image: coturn/coturn
+    image: coturn/coturn:${COTURN_TAG:-latest}
     restart: always
     network_mode: host
-    ports:
-      - "3478:3478"
-      - "3478:3478/udp"
-      #- "8080:8080"
     volumes:
       - ./turnserver.conf:/etc/coturn/turnserver.conf

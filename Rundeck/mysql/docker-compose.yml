@@ -17,7 +17,7 @@ services:
           - ./data/rundeck-jobs-logs:/home/rundeck/var/logs/rundeck/
           - ./config/realm.properties:/home/rundeck/server/config/realm.properties
         ports:
-          - 4440:4440
+          - ${RUNDECK_PORT:-4440}:4440
     mysql:
         image: mariadb:10.11
         restart: always

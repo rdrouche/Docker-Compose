@@ -1,0 +1,39 @@
+stack:
+  title: Logstash
+  description: Reçoit les journaux des agents Beats (port 5044) et les envoie vers Elasticsearch.
+
+groups:
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+
+vars:
+  LOGSTASH_BEATS_PORT:
+    type: port
+    label: Port de réception Beats
+    label_en: Beats input port
+    default: 5044
+    group: net
+  ELASTIC_HOST:
+    type: text
+    label: Serveur Elasticsearch
+    label_en: Elasticsearch server
+    description: "Nom ou adresse IP, sans le port 9200."
+    description_en: "Name or IP address, without port 9200."
+    required: true
+    placeholder: "192.168.1.10"
+    group: app
+  ELASTIC_PWD:
+    type: password
+    label: Mot de passe du compte elastic
+    label_en: Password of the elastic account
+    description: "Celui choisi à l'installation d'Elasticsearch."
+    description_en: The one chosen when installing Elasticsearch.
+    required: true
+    group: admin
+
+templates:
+  - { src: templates/99-default-beats-output.conf.tpl, dest: pipeline/99-default-beats-output.conf, mode: "0644" }
+override:
+  proxy: false
+  envfiles: false

@@ -1,0 +1,182 @@
+app:
+  name: Homarr
+  description: "Tableau de bord pour vos services, modifiable à la souris, avec PostgreSQL et Redis."
+  tags: [page d'accueil, homelab, sso]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+  app: { label: Application, label_en: Application }
+  db: { label: Base de données, label_en: Database }
+  redis: { label: Redis, label_en: Redis }
+  sso: { label: Authentification SSO (facultatif), label_en: SSO authentication (optional) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    services: [homarr]
+    group: gen
+  HOMARR_TAG:
+    type: text
+    label: "Version de l'image Homarr"
+    label_en: Homarr image tag
+    default: latest
+    group: gen
+  BASE_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://homarr.domain.tld"
+    services: [homarr]
+    group: net
+  PORT_EXPOSE:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 7575
+    group: net
+  SECRET_ENCRYPTION_KEY:
+    type: password
+    label: Clé de chiffrement
+    label_en: Encryption key
+    description: "64 caractères hexadécimaux. À conserver avec les sauvegardes."
+    description_en: "64 hexadecimal characters. Keep it with your backups."
+    required: true
+    gen: hex-32
+    group: sec
+  LOG_LEVEL:
+    type: select
+    label: Niveau de journalisation
+    label_en: Log level
+    default: info
+    options:
+      - error
+      - warn
+      - info
+      - debug
+    services: [homarr]
+    group: app
+  DB_DRIVER:
+    type: text
+    label: Pilote de base
+    label_en: Database driver
+    default: node-postgres
+    services: [homarr]
+    group: db
+  DB_DIALECT:
+    type: text
+    label: Type de base
+    label_en: Database dialect
+    default: postgresql
+    services: [homarr]
+    group: db
+  DB_HOST:
+    type: text
+    label: Serveur PostgreSQL
+    label_en: PostgreSQL server
+    default: homarr-postgre
+    services: [homarr]
+    group: db
+  DB_PORT:
+    type: port
+    label: Port PostgreSQL
+    label_en: PostgreSQL port
+    default: 5432
+    services: [homarr]
+    group: db
+  DB_NAME:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: homarr
+    group: db
+  DB_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: homarr
+    group: db
+  DB_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+  REDIS_IS_EXTERNAL:
+    type: bool
+    label: Utiliser le Redis de la stack
+    label_en: Use the Redis of this stack
+    default: true
+    services: [homarr]
+    group: redis
+  REDIS_HOST:
+    type: text
+    label: Serveur Redis
+    label_en: Redis server
+    default: homarr-redis
+    services: [homarr]
+    group: redis
+  REDIS_PORT:
+    type: port
+    label: Port Redis
+    label_en: Redis port
+    default: 6379
+    services: [homarr]
+    group: redis
+  AUTH_PROVIDERS:
+    type: select
+    label: Authentification
+    label_en: Authentication
+    default: credentials
+    options:
+      - { value: credentials, label: Comptes locaux, label_en: Local accounts }
+      - { value: oidc, label: OpenID Connect, label_en: OpenID Connect }
+      - { value: "credentials,oidc", label: Les deux, label_en: Both }
+    services: [homarr]
+    group: sso
+  AUTH_OIDC_ISSUER:
+    type: url
+    label: Émetteur OpenID Connect
+    label_en: OpenID Connect issuer
+    default: ""
+    services: [homarr]
+    group: sso
+  AUTH_OIDC_CLIENT_ID:
+    type: text
+    label: Client ID
+    label_en: Client ID
+    default: ""
+    services: [homarr]
+    group: sso
+  AUTH_OIDC_CLIENT_SECRET:
+    type: password
+    label: Client secret
+    label_en: Client secret
+    default: ""
+    services: [homarr]
+    group: sso
+  AUTH_OIDC_CLIENT_NAME:
+    type: text
+    label: Nom affiché sur le bouton
+    label_en: Name shown on the button
+    default: SSO
+    services: [homarr]
+    group: sso
+
+web: { service: homarr, port: 7575 }

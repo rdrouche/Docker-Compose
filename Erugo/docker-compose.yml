@@ -1,8 +1,8 @@
 services:
   app:
-    image: wardy784/erugo:latest
+    image: wardy784/erugo:${ERUGO_TAG:-latest}
     restart: unless-stopped
     volumes:
       - ./data:/var/www/html/storage
     ports:
-      - "9998:80"
+      - "${ERUGO_PORT:-9998}:80"

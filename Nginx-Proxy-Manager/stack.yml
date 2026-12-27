@@ -1,0 +1,80 @@
+app:
+  name: Nginx Proxy Manager
+  description: "Reverse proxy Nginx piloté par une interface web, avec certificats Let's Encrypt."
+  tags: [reverse proxy, nginx, let's encrypt]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  NPM_VERSION:
+    type: text
+    label: "Version de l'image Nginx Proxy Manager"
+    label_en: Nginx Proxy Manager image tag
+    default: latest
+    group: gen
+  NPM_HTTP_PORT:
+    type: port
+    label: Port HTTP public
+    label_en: Public HTTP port
+    default: 80
+    group: net
+  NPM_HTTPS_PORT:
+    type: port
+    label: Port HTTPS public
+    label_en: Public HTTPS port
+    default: 443
+    group: net
+  NPM_ADMIN_PORT:
+    type: port
+    label: "Port de l'administration"
+    label_en: Administration port
+    default: 81
+    group: net
+  POSTGRES_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: npm
+    group: db
+  POSTGRES_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: npm
+    group: db
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+  POSTGRES_PORT:
+    type: port
+    label: Port PostgreSQL
+    label_en: PostgreSQL port
+    default: 5432
+    group: db
+
+override:
+  proxy: false
+  note: Nginx Proxy Manager est lui-même le reverse proxy

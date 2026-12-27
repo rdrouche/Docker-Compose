@@ -12,7 +12,7 @@ services:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
 
   freshrss:
-    image: freshrss/freshrss:latest
+    image: freshrss/freshrss:${FRESHRSS_TAG:-latest}
     restart: ${RESTART_POLICY:-always}
     env_file:
       - .env

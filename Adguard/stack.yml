@@ -1,10 +1,8 @@
 app:
   name: Adguard DNS Proxy Solution
-  description: ""
-  tags:
-    - dns 
-    - doh 
-  stacks:
-    - adguardhome: ADGuard Home
-    - dnsproxy: DNS Proxy
-    - dnsproxyfordocker: DNS Proxy pour Docker
+  description: Serveurs DNS AdGuard — filtrage des publicités et pistage pour le réseau, ou simple relais DNS chiffré (DoH, DoT).
+  tags: [dns, doh]
+stacks:
+  adguardhome: AdGuard Home
+  dnsproxy: DNS Proxy
+  dnsproxyfordocker: DNS Proxy pour Docker

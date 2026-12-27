@@ -59,4 +59,4 @@ vars:
   GUACD_PATH_RECORD:
     type: path
     label: Emplacement sur hote pour le stockage des enregistrements des sessions
-    default: ./data/guacd/drive
+    default: ./data/guacd/record

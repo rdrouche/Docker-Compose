@@ -18,6 +18,13 @@ vars:
   AGENT_PORT_PUBLISH:
    type: port
    default: 3001
+  DOCKER_GID:
+    type: number
+    default: 999
+    label: GID du groupe docker de l'hôte
+    label_en: GID of the host docker group
+    description: "À lire sur l'hôte : getent group docker"
+    description_en: "Read it on the host: getent group docker"
   AGENT_TOKEN:
     type: text
     required: warn

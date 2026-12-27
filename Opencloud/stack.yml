@@ -1,0 +1,209 @@
+app:
+  name: OpenCloud
+  description: Partage de fichiers et collaboration avec édition Collabora. Trois noms de domaine et un reverse proxy HTTPS sont nécessaires (exemple Nginx fourni).
+  tags: [partage de fichiers, collaboration, bureautique]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  app: { label: Application, label_en: Application }
+  mail: { label: Politique de mots de passe, label_en: Password policy }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: always
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  OC_IMAGE_TAG:
+    type: text
+    label: "Version de l'image OpenCloud"
+    label_en: OpenCloud image tag
+    default: "6.0.0"
+    group: gen
+  COLLABORA_IMAGE_TAG:
+    type: text
+    label: "Version de l'image Collabora"
+    label_en: Collabora image tag
+    default: "25.04.9.4.1"
+    group: gen
+  TIKA_IMAGE_TAG:
+    type: text
+    label: "Version de l'image Tika"
+    label_en: Tika image tag
+    default: latest
+    group: gen
+  OC_USER:
+    type: text
+    label: "Utilisateur d'exécution"
+    label_en: Run as user
+    description: "UID:GID ou root."
+    description_en: "UID:GID or root."
+    default: root
+    required: true
+    group: gen
+  COMPOSE_PROFILES:
+    type: select
+    label: Services en option
+    label_en: Optional services
+    default: ""
+    options:
+      - { value: search, label: Recherche plein texte (Tika), label_en: Full-text search (Tika) }
+      - { value: av, label: Antivirus (ClamAV), label_en: Antivirus (ClamAV) }
+      - { value: all, label: Les deux, label_en: Both }
+    group: gen
+  TIKA_MEMORY_LIMIT:
+    type: text
+    label: Mémoire maximale de Tika
+    label_en: Tika memory limit
+    default: "512m"
+    group: gen
+  OC_DOMAIN:
+    type: domain
+    label: "Domaine d'OpenCloud"
+    label_en: OpenCloud domain
+    required: true
+    placeholder: ocloud.domain.tld
+    group: net
+  COLLABORA_DOMAIN:
+    type: domain
+    label: Domaine de Collabora
+    label_en: Collabora domain
+    required: true
+    placeholder: ocloud-collabora.domain.tld
+    group: net
+  WOPI_DOMAIN:
+    type: domain
+    label: Domaine WOPI
+    label_en: WOPI domain
+    required: true
+    placeholder: ocloud-wopi.domain.tld
+    group: net
+  OC_EXTERNAL_PORT:
+    type: port
+    label: "Port publié d'OpenCloud"
+    label_en: Published OpenCloud port
+    default: 9200
+    group: net
+  COLLOBORATION_EXTERNAL_PORT:
+    type: port
+    label: Port publié WOPI
+    label_en: Published WOPI port
+    default: 9300
+    group: net
+  OC_INSECURE:
+    type: bool
+    label: Accepter les certificats auto-signés
+    label_en: Accept self-signed certificates
+    default: true
+    group: net
+  PROXY_TLS:
+    type: bool
+    label: TLS entre le reverse proxy et OpenCloud
+    label_en: TLS between the reverse proxy and OpenCloud
+    default: false
+    group: net
+  DONT_GEN_SSL_CERT:
+    type: text
+    label: Ne pas générer de certificat Collabora
+    label_en: Do not generate a Collabora certificate
+    default: "YES"
+    group: net
+  IDM_ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe du compte admin
+    label_en: Password of the admin account
+    required: true
+    gen: alpha-24
+    group: admin
+  COLLABORA_ADMIN_USER:
+    type: text
+    label: Administrateur Collabora
+    label_en: Collabora administrator
+    default: admin
+    required: true
+    group: admin
+  COLLABORA_ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe Collabora
+    label_en: Collabora password
+    required: true
+    gen: alpha-24
+    group: admin
+  OC_DEFAULT_LANGUAGE:
+    type: text
+    label: Langue par défaut
+    label_en: Default language
+    default: fr
+    group: app
+  OC_LOG_LEVEL:
+    type: select
+    label: Niveau de journalisation
+    label_en: Log level
+    default: info
+    options:
+      - error
+      - warn
+      - info
+      - debug
+    group: app
+  IDM_CREATE_DEMO_USERS:
+    type: bool
+    label: Créer les comptes de démonstration
+    label_en: Create demo users
+    default: false
+    services: [opencloud]
+    group: app
+  PROXY_ENABLE_BASIC_AUTH:
+    type: bool
+    label: Authentification basique (WebDAV)
+    label_en: Basic authentication (WebDAV)
+    default: false
+    services: [opencloud]
+    group: app
+  PROXY_CSP_CONFIG_FILE_LOCATION:
+    type: path
+    label: Fichier de politique CSP
+    label_en: CSP policy file
+    default: /etc/opencloud/csp.yaml
+    services: [opencloud]
+    group: app
+  FRONTEND_APP_HANDLER_SECURE_VIEW_APP_ADDR:
+    type: text
+    label: Service de vue sécurisée
+    label_en: Secure view service
+    default: eu.opencloud.api.collaboration
+    services: [opencloud]
+    group: app
+  OC_SHARING_PUBLIC_SHARE_MUST_HAVE_PASSWORD:
+    type: bool
+    label: Mot de passe obligatoire sur les liens publics
+    label_en: Password required on public links
+    default: true
+    services: [opencloud]
+    group: mail
+  OC_PASSWORD_POLICY_MIN_CHARACTERS:
+    type: number
+    label: Longueur minimale des mots de passe
+    label_en: Minimum password length
+    default: 15
+    min: 1
+    max: 72
+    services: [opencloud]
+    group: mail
+  OC_PASSWORD_POLICY_MIN_SPECIAL_CHARACTERS:
+    type: number
+    label: Caractères spéciaux minimum
+    label_en: Minimum special characters
+    default: 0
+    min: 0
+    services: [opencloud]
+    group: mail
+
+web: { service: opencloud, port: 9200 }

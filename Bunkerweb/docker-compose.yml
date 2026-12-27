@@ -6,7 +6,9 @@ services:
       - 80:8080
       - 443:8443
     env_file:
-      - ./env/global.env    
+      - ./env/global.env
+    environment:
+      DATABASE_URI: mariadb+pymysql://bunkerweb:${BW_DB_PASSWORD:?mot de passe requis}@bw-db:3306/db
     volumes:
       - ./ssl:/ssl
     networks:
@@ -21,6 +23,8 @@ services:
     env_file:
       - ./env/global.env
       - ./env/bw-scheduler.env
+    environment:
+      DATABASE_URI: mariadb+pymysql://bunkerweb:${BW_DB_PASSWORD:?mot de passe requis}@bw-db:3306/db
     volumes:
       - ./ssl:/ssl
     networks:
@@ -33,6 +37,8 @@ services:
     env_file:
       - ./env/global.env
       - ./env/bw-ui.env
+    environment:
+      DATABASE_URI: mariadb+pymysql://bunkerweb:${BW_DB_PASSWORD:?mot de passe requis}@bw-db:3306/db
     networks:
       - bw-universe
       - bw-docker
@@ -42,6 +48,8 @@ services:
     restart: always
     env_file:
       - ./env/bw-db.env
+    environment:
+      MYSQL_PASSWORD: ${BW_DB_PASSWORD:?mot de passe requis}
     volumes:
       - ./bw-data:/var/lib/mysql
     networks:

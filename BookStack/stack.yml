@@ -1,0 +1,222 @@
+app:
+  name: BookStack
+  description: "Documentation d'équipe organisée en étagères, livres et pages. Première connexion : admin@admin.com / password, à changer aussitôt."
+  tags: [documentation, wiki]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+  smtp: { label: E-mail (SMTP), label_en: E-mail (SMTP) }
+  sso: { label: Authentification SSO (facultatif), label_en: SSO authentication (optional) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  BOOKSTACK_TAG:
+    type: text
+    label: "Version de l'image BookStack"
+    label_en: BookStack image tag
+    default: "25.11.5"
+    group: gen
+  MARIADB_TAG:
+    type: text
+    label: "Version de l'image MariaDB"
+    label_en: MariaDB image tag
+    default: "11"
+    group: gen
+  APP_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    description: "Adresse exacte, sans slash final."
+    description_en: "Exact address, without trailing slash."
+    required: true
+    placeholder: "https://bookstack.domain.tld"
+    services: [bookstack]
+    group: net
+  APP_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 6875
+    group: net
+  APP_KEY:
+    type: password
+    label: "Clé de chiffrement de l'application"
+    label_en: Application encryption key
+    description: "32 caractères. À conserver avec les sauvegardes."
+    description_en: "32 characters. Keep it with your backups."
+    required: true
+    gen: alpha-32
+    pattern: "^(.{32}|base64:.+)$"
+    services: [bookstack]
+    group: sec
+  PUID:
+    type: number
+    label: UID propriétaire des fichiers
+    label_en: UID owning the files
+    default: 1000
+    services: [bookstack]
+    group: gen
+  PGID:
+    type: number
+    label: GID propriétaire des fichiers
+    label_en: GID owning the files
+    default: 1000
+    services: [bookstack]
+    group: gen
+  DB_HOST:
+    type: text
+    label: Serveur MariaDB
+    label_en: MariaDB server
+    default: bookstack-db
+    services: [bookstack]
+    group: db
+  DB_PORT:
+    type: port
+    label: Port MariaDB
+    label_en: MariaDB port
+    default: 3306
+    services: [bookstack]
+    group: db
+  DB_DATABASE:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: bookstack
+    group: db
+  DB_USERNAME:
+    type: text
+    label: Utilisateur MariaDB
+    label_en: MariaDB user
+    default: bookstack
+    group: db
+  DB_PASSWORD:
+    type: password
+    label: Mot de passe MariaDB
+    label_en: MariaDB password
+    required: true
+    gen: alpha-24
+    group: db
+  MYSQL_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe root MariaDB
+    label_en: MariaDB root password
+    required: true
+    gen: alpha-24
+    group: db
+  MARIADB_AUTO_UPGRADE:
+    type: bool
+    label: Mettre à jour les tables système après un changement de version
+    label_en: Upgrade system tables after a version change
+    default: true
+    true_value: "1"
+    false_value: "0"
+    group: db
+  MAIL_HOST:
+    type: text
+    label: Serveur SMTP
+    label_en: SMTP server
+    default: localhost
+    services: [bookstack]
+    group: smtp
+  MAIL_PORT:
+    type: port
+    label: Port SMTP
+    label_en: SMTP port
+    default: 587
+    services: [bookstack]
+    group: smtp
+  MAIL_FROM:
+    type: email
+    label: "Adresse d'expédition"
+    label_en: Sender address
+    default: "bookstack@example.com"
+    services: [bookstack]
+    group: smtp
+  MAIL_FROM_NAME:
+    type: text
+    label: "Nom de l'expéditeur"
+    label_en: Sender name
+    default: BookStack
+    services: [bookstack]
+    group: smtp
+  MAIL_USERNAME:
+    type: text
+    label: Utilisateur SMTP
+    label_en: SMTP user
+    default: ""
+    services: [bookstack]
+    group: smtp
+  MAIL_PASSWORD:
+    type: password
+    label: Mot de passe SMTP
+    label_en: SMTP password
+    default: ""
+    services: [bookstack]
+    group: smtp
+  AUTH_METHOD:
+    type: select
+    label: "Méthode d'authentification"
+    label_en: Authentication method
+    default: standard
+    options:
+      - standard
+      - oidc
+      - saml2
+      - ldap
+    services: [bookstack]
+    group: sso
+  OIDC_NAME:
+    type: text
+    label: Nom affiché sur le bouton
+    label_en: Name shown on the button
+    default: SSO
+    services: [bookstack]
+    group: sso
+  OIDC_ISSUER:
+    type: url
+    label: Émetteur OpenID Connect
+    label_en: OpenID Connect issuer
+    default: ""
+    services: [bookstack]
+    group: sso
+  OIDC_CLIENT_ID:
+    type: text
+    label: Client ID
+    label_en: Client ID
+    default: ""
+    services: [bookstack]
+    group: sso
+  OIDC_CLIENT_SECRET:
+    type: password
+    label: Client secret
+    label_en: Client secret
+    default: ""
+    services: [bookstack]
+    group: sso
+  OIDC_ISSUER_DISCOVER:
+    type: bool
+    label: Découverte automatique des adresses
+    label_en: Automatic endpoint discovery
+    default: true
+    services: [bookstack]
+    group: sso
+
+web: { service: bookstack, port: 80 }

@@ -3,7 +3,7 @@ name: crowdsec
 
 services:
   crowdsec:
-    image: crowdsecurity/crowdsec:latest
+    image: crowdsecurity/crowdsec:${CROWDSEC_TAG:-latest}
     restart: always
     environment:
       COLLECTIONS: "${COLLECTIONS:-crowdsecurity/nginx crowdsecurity/sshd}"

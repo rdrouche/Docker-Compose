@@ -1,0 +1,51 @@
+app:
+  name: MinIO
+  description: "Stockage objet compatible S3. L'image officielle n'est plus distribuée sur Docker Hub ni sur Quay : indiquer une image que vous avez construite ou un dérivé maintenu."
+  tags: [s3, stockage]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+
+vars:
+  MINIO_IMAGE:
+    type: text
+    label: Image Docker
+    label_en: Docker image
+    default: minio/minio
+    group: gen
+  MINIO_TAG:
+    type: text
+    label: "Version de l'image MinIO"
+    label_en: MinIO image tag
+    default: latest
+    group: gen
+  MINIO_API_PORT:
+    type: port
+    label: "Port de l'API S3"
+    label_en: S3 API port
+    default: 9000
+    group: net
+  MINIO_CONSOLE_PORT:
+    type: port
+    label: Port de la console
+    label_en: Console port
+    default: 9001
+    group: net
+  MINIO_ROOT_USER:
+    type: text
+    label: Compte administrateur
+    label_en: Administrator account
+    default: minioadmin
+    required: true
+    group: admin
+  MINIO_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe administrateur
+    label_en: Administrator password
+    required: true
+    gen: alpha-24
+    group: admin
+
+web: { service: minio1, port: 9001 }

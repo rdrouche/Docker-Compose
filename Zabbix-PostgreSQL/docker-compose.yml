@@ -107,9 +107,9 @@ services:
     attach: false
     volumes:
      - ./data//var/lib/postgresql/data:/var/lib/postgresql/data:rw
-     - ./env_vars/.ZBX_DB_CA_FILE:/run/secrets/root-ca.pem:ro
-     - ./env_vars/.ZBX_DB_CERT_FILE:/run/secrets/server-cert.pem:ro
-     - ./env_vars/.ZBX_DB_KEY_FILE:/run/secrets/server-key.pem:ro
+     #- ./env_vars/.ZBX_DB_CA_FILE:/run/secrets/root-ca.pem:ro
+     #- ./env_vars/.ZBX_DB_CERT_FILE:/run/secrets/server-cert.pem:ro
+     #- ./env_vars/.ZBX_DB_KEY_FILE:/run/secrets/server-key.pem:ro
     #   - pgsql_socket:/var/run/postgresql/
     tmpfs: /tmp
     env_file:

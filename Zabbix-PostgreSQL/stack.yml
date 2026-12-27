@@ -1,0 +1,77 @@
+app:
+  name: Zabbix (PostgreSQL)
+  description: "Supervision de serveurs, réseaux et services, avec PostgreSQL et un agent local. Première connexion : Admin / zabbix, à changer aussitôt."
+  tags: [supervision, zabbix]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: always
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  ZABBIX_VERSION:
+    type: text
+    label: "Version de l'image Zabbix"
+    label_en: Zabbix image tag
+    default: alpine-7.4-latest
+    group: gen
+  POSTGRESQL_IMAGE:
+    type: text
+    label: Image PostgreSQL
+    label_en: PostgreSQL image
+    default: postgres
+    group: gen
+  POSTGRESQL_IMAGE_TAG:
+    type: text
+    label: "Version de l'image PostgreSQL"
+    label_en: PostgreSQL image tag
+    default: "17-alpine"
+    group: gen
+  NGINX_PORT_HTTP:
+    type: port
+    label: Port HTTP publié
+    label_en: Published HTTP port
+    default: 8080
+    group: net
+  NGINX_PORT_HTTPS:
+    type: port
+    label: Port HTTPS publié
+    label_en: Published HTTPS port
+    default: 8443
+    group: net
+  ZABBIX_AGENT_PORT:
+    type: port
+    label: "Port de l'agent"
+    label_en: Agent port
+    default: 10050
+    group: net
+  ZBX_DB_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: zabbix
+    group: db
+  ZBX_DB_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+
+templates:
+  - { src: env_vars/.POSTGRES_USER.tpl, dest: env_vars/.POSTGRES_USER, mode: "0644" }
+  - { src: env_vars/.POSTGRES_PASSWORD.tpl, dest: env_vars/.POSTGRES_PASSWORD, mode: "0644" }
+override:
+  envfiles: false
+web: { service: zabbix-web-nginx-pgsql, port: 8080 }

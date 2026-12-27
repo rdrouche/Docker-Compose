@@ -18,7 +18,7 @@ services:
       - .env
     networks:
       - freshrss-net
-      - ${TRAEFIK_NETWORK}
+      - traefik
     volumes:
       - ./data/freshrss/data:/var/www/FreshRSS/data
       - ./data/freshrss/extensions:/var/www/FreshRSS/extensions
@@ -66,5 +66,6 @@ services:
 
 networks:
   freshrss-net:
-  ${TRAEFIK_NETWORK}:
+  traefik:
+    name: ${TRAEFIK_NETWORK:-proxy}
     external: true

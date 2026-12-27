@@ -1,0 +1,51 @@
+stack:
+  title: Avec MariaDB
+  description: Le mot de passe du compte admin est écrit dans config/realm.properties.
+
+groups:
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RUNDECK_ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe du compte admin
+    label_en: Password of the admin account
+    required: true
+    gen: alpha-24
+    group: admin
+  MYSQL_DATABASE:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: rundeck
+    group: db
+  MYSQL_USER:
+    type: text
+    label: Utilisateur MariaDB
+    label_en: MariaDB user
+    default: rundeck
+    group: db
+  MYSQL_PASSWORD:
+    type: password
+    label: Mot de passe MariaDB
+    label_en: MariaDB password
+    required: true
+    gen: alpha-24
+    group: db
+  MYSQL_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe root MariaDB
+    label_en: MariaDB root password
+    required: true
+    gen: alpha-24
+    group: db
+
+templates:
+  - { src: config/realm.properties.tpl, dest: config/realm.properties, mode: "0644" }
+override:
+  envfiles: false
+files:
+  dirs:
+    - { path: data/rundeck, owner: "1000:0" }
+    - { path: data/rundeck-jobs-logs, owner: "1000:0" }

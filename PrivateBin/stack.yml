@@ -1,0 +1,27 @@
+app:
+  name: PrivateBin
+  description: "Partage de texte chiffré dans le navigateur, avec expiration. Le serveur ne peut pas lire le contenu."
+  tags: [partage, chiffrement]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  PRIVATEBIN_TAG:
+    type: text
+    label: "Version de l'image PrivateBin"
+    label_en: PrivateBin image tag
+    default: latest
+    group: gen
+  PRIVATEBIN_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+
+files:
+  dirs:
+    - { path: data, mode: "0700", owner: "65534:82" }
+web: { service: privatebin, port: 8080 }

@@ -14,7 +14,7 @@ services:
     env_file:
       - env/db.env
     environment:
-      TZ: {$TZ:-UTC}
+      TZ: ${TZ:-UTC}
     volumes:
       - ./guacamole_db:/var/lib/mysql
     expose:
@@ -30,7 +30,7 @@ services:
     env_file:
       - env/guacd.env
     environment:
-      TZ: {$TZ:-UTC}
+      TZ: ${TZ:-UTC}
     volumes:
       - ${GUACD_PATH_DRIVE:-./data/guacd/drive}:/drive:rw 
       - ${GUACD_PATH_RECORD:-./data/guacd/record}:/record:rw
@@ -48,7 +48,7 @@ services:
       - env/guacamole.env
       - env/db.env
     environment:
-      TZ: {$TZ:-UTC}
+      TZ: ${TZ:-UTC}
       MYSQL_HOSTNAME: ${MYSQL_HOSTNAME:-guacamole_db}
       GUACD_HOSTNAME: ${GUACD_HOSTNAME:-guacd}
     depends_on:

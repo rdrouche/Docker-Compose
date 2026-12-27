@@ -1,11 +1,17 @@
 stack:
+  title: AdGuard Home
+  description: "Filtre DNS avec interface web. Au premier démarrage, l'assistant s'ouvre sur le port web : y laisser le port 3000."
 
 vars:
   ADH_PORT_DNS:
-    type: port 
+    type: port
+    label: Port DNS publié (TCP et UDP)
+    label_en: Published DNS port (TCP and UDP)
     required: true 
     default: 53
   ADH_PORT_HTTP:
-    type: port 
+    type: port
+    label: Port web publié
+    label_en: Published web port
     required: true 
     default: 3000

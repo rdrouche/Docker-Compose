@@ -1,6 +1,6 @@
 stack:
-  - title: Avec PostgreSQL
-  - description: ""
+  title: Avec PostgreSQL
+  description: Avant le premier démarrage, lancer run-first.sh (sudo) pour préparer les tables et les dossiers.
 vars:
   POSTGRESQL_HOSTNAME:
     type: text
@@ -17,7 +17,6 @@ vars:
     default: guacamole
     services:
       - db
-      - guacamole
     group: Postgres
   POSTGRES_USER:
     type: text
@@ -25,7 +24,6 @@ vars:
     default: guacamole
     services:
       - db
-      - guacamole
     group: Postgres
   POSTGRES_PASSWORD:
     type: secret
@@ -33,11 +31,12 @@ vars:
     gen: alpha-24
     services:
       - db
-      - guacamole
     group: Postgres
   PGDATA:
     type: path 
     required: true 
     default: /var/lib/postgresql/18/docker
+    services:
+      - db
     group: Postgres
 

@@ -1,0 +1,131 @@
+app:
+  name: PatchMon
+  description: "Suivi des mises à jour de vos serveurs Linux et Windows : paquets en retard, correctifs de sécurité, agents."
+  tags: [supervision, mises à jour, sécurité]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+  redis: { label: Redis, label_en: Redis }
+  app: { label: Application, label_en: Application }
+
+vars:
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    services: [server]
+    group: gen
+  PATCHMON_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 3000
+    group: net
+  CORS_ORIGIN:
+    type: text
+    label: Adresse publique
+    label_en: Public URL
+    description: "Exactement l'adresse du navigateur. Plusieurs adresses : séparer par des virgules."
+    description_en: Exactly the browser address. Separate several addresses with commas.
+    required: true
+    placeholder: "https://patchmon.domain.tld"
+    pattern: "^https?://"
+    services: [server]
+    group: net
+  TRUST_PROXY:
+    type: bool
+    label: Derrière un reverse proxy
+    label_en: Behind a reverse proxy
+    default: false
+    services: [server]
+    group: net
+  JWT_SECRET:
+    type: password
+    label: Secret JWT
+    label_en: JWT secret
+    required: true
+    gen: hex-64
+    services: [server]
+    group: sec
+  SESSION_SECRET:
+    type: password
+    label: Secret de session
+    label_en: Session secret
+    required: true
+    gen: hex-64
+    services: [server]
+    group: sec
+  AI_ENCRYPTION_KEY:
+    type: password
+    label: Clé de chiffrement
+    label_en: Encryption key
+    required: true
+    gen: hex-64
+    services: [server]
+    group: sec
+  POSTGRES_HOST:
+    type: text
+    label: Serveur PostgreSQL
+    label_en: PostgreSQL server
+    default: database
+    group: db
+  POSTGRES_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: patchmon_db
+    group: db
+  POSTGRES_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: patchmon_user
+    group: db
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: hex-32
+    group: db
+  REDIS_HOST:
+    type: text
+    label: Serveur Redis
+    label_en: Redis server
+    default: redis
+    services: [server]
+    group: redis
+  REDIS_PORT:
+    type: port
+    label: Port Redis
+    label_en: Redis port
+    default: 6379
+    services: [server]
+    group: redis
+  REDIS_DB:
+    type: number
+    label: Base Redis
+    label_en: Redis database
+    default: 0
+    services: [server]
+    group: redis
+  REDIS_PASSWORD:
+    type: password
+    label: Mot de passe Redis
+    label_en: Redis password
+    required: true
+    gen: hex-32
+    group: redis
+  GUACD_ADDRESS:
+    type: text
+    label: Service guacd (RDP)
+    label_en: guacd service (RDP)
+    default: "guacd:4822"
+    services: [server]
+    group: app
+
+web: { service: server, port: 3000 }

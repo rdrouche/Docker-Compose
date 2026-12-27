@@ -4,9 +4,11 @@ name: codelaunch
 
 services:
   backend:
-    image: docker pull forge.rdr-it.com/romain/docker-compose/code-launch:${BACKEND_TAG:-latest}
+    image: forge.rdr-it.com/registry/code-launch:${BACKEND_TAG:-latest}
     container_name: codelaunch-backend
     restart: ${RESTART_POLICY:-unless-stopped}
+    env_file:
+      - .env
     environment:
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
     volumes:
@@ -15,7 +17,7 @@ services:
       - ${CODE_SERVER_DATA_PATH:-/code-server-data}:${CODE_SERVER_DATA_PATH:-/code-server-data}
       - ${CODE_SERVER_PASSWD_PATH:-/var/lib/code-server}:${CODE_SERVER_PASSWD_PATH:-/var/lib/code-server}
     networks:
-      - ${DOCKER_NETWORK:-proxy}
+      - proxy
       - codelaunch-internal
     labels:
       traefik.enable: "true"
@@ -27,7 +29,7 @@ services:
       traefik.http.services.codelaunch.loadbalancer.server.port: "${APP_PORT:-3000}"
 
 networks:
-  ${DOCKER_NETWORK:-proxy}:
+  proxy:
     external: true
     name: ${DOCKER_NETWORK:-proxy}
   codelaunch-internal:

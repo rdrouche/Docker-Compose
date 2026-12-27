@@ -1,0 +1,72 @@
+app:
+  name: MySQL
+  description: "Serveur de base de données MySQL seul, avec données conservées dans ./data."
+  tags: [base de données, sql]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    services: [mysql]
+    group: gen
+  DB_VERSION:
+    type: text
+    label: "Version de l'image MySQL"
+    label_en: MySQL image tag
+    default: "8"
+    group: gen
+  NAME_CONTAINER:
+    type: text
+    label: Nom du conteneur
+    label_en: Container name
+    default: mysql
+    group: gen
+  PORT_EXPOSE:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 3306
+    group: net
+  MYSQL_DATABASE:
+    type: text
+    label: Base créée au premier démarrage
+    label_en: Database created at first startup
+    required: true
+    placeholder: ma_base
+    services: [mysql]
+    group: db
+  MYSQL_USER:
+    type: text
+    label: Utilisateur de cette base
+    label_en: User of this database
+    required: true
+    placeholder: mon_utilisateur
+    pattern: "^(?!root$).+"
+    services: [mysql]
+    group: db
+  MYSQL_PASSWORD:
+    type: password
+    label: Mot de passe de cet utilisateur
+    label_en: Password of this user
+    required: true
+    gen: alpha-24
+    services: [mysql]
+    group: db
+  MYSQL_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe root
+    label_en: Root password
+    required: true
+    gen: alpha-24
+    services: [mysql]
+    group: db
+
+override:
+  proxy: false

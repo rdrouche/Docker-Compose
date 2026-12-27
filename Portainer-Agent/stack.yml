@@ -1,0 +1,25 @@
+app:
+  name: Portainer Agent
+  description: Agent à installer sur un hôte Docker distant pour le gérer depuis Portainer.
+  tags: [docker, administration]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  PORTAINER_AGENT_TAG:
+    type: text
+    label: "Version de l'image Portainer Agent"
+    label_en: Portainer Agent image tag
+    default: "2.27.2"
+    group: gen
+  PORTAINER_AGENT_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 9001
+    group: net
+
+override:
+  proxy: false

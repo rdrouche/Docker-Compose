@@ -1,0 +1,115 @@
+app:
+  name: Grist
+  description: "Tableur collaboratif relié à une base de données : tables, vues, formulaires et règles d'accès."
+  tags: [tableur, no-code, base de données]
+
+groups:
+  gen: { label: Général, label_en: General }
+  store: { label: Emplacements des données, label_en: Data locations }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+  sso: { label: Authentification SSO (facultatif), label_en: SSO authentication (optional) }
+
+vars:
+  GRIST_TAG:
+    type: text
+    label: "Version de l'image Grist"
+    label_en: Grist image tag
+    default: latest
+    group: gen
+  VOLUME_PATH:
+    type: text
+    label: Préfixe des dossiers de données
+    label_en: Data folder prefix
+    description: Doit finir par un slash.
+    description_en: Must end with a slash.
+    default: ./
+    pattern: /$
+    group: store
+  GRIST_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://grist.domain.tld"
+    group: net
+  GRIST_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8484
+    group: net
+  GRIST_DEFAULT_EMAIL:
+    type: email
+    label: E-mail du premier administrateur
+    label_en: First administrator e-mail
+    required: true
+    placeholder: "admin@domain.tld"
+    group: admin
+  GRIST_SESSION_SECRET:
+    type: password
+    label: Secret de session
+    label_en: Session secret
+    required: true
+    gen: hex-32
+    services: [grist]
+    group: sec
+  POSTGRES_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: grist
+    group: db
+  POSTGRES_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: grist
+    group: db
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+  GRIST_FORCE_LOGIN:
+    type: bool
+    label: Imposer la connexion
+    label_en: Require sign-in
+    description: "Demande un fournisseur d'identité configuré."
+    description_en: Needs a configured identity provider.
+    default: false
+    group: sso
+  GRIST_OIDC_IDP_ISSUER:
+    type: url
+    label: Émetteur OpenID Connect
+    label_en: OpenID Connect issuer
+    default: ""
+    services: [grist]
+    group: sso
+  GRIST_OIDC_IDP_CLIENT_ID:
+    type: text
+    label: Client ID
+    label_en: Client ID
+    default: ""
+    services: [grist]
+    group: sso
+  GRIST_OIDC_IDP_CLIENT_SECRET:
+    type: password
+    label: Client secret
+    label_en: Client secret
+    default: ""
+    services: [grist]
+    group: sso
+  GRIST_OIDC_IDP_SCOPES:
+    type: text
+    label: Scopes
+    label_en: Scopes
+    default: openid profile email
+    services: [grist]
+    group: sso
+
+web: { service: grist, port: 8484 }

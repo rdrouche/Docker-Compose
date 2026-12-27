@@ -1,0 +1,55 @@
+app:
+  name: Homepage
+  description: "Page d'accueil pour vos services, avec widgets et intégration Docker, configurée en YAML."
+  tags: [page d'accueil, homelab]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  HOMEPAGE_TAG:
+    type: text
+    label: "Version de l'image Homepage"
+    label_en: Homepage image tag
+    default: latest
+    group: gen
+  HOMEPAGE_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 3000
+    group: net
+  HOMEPAGE_ALLOWED_HOSTS:
+    type: text
+    label: Noms autorisés
+    label_en: Allowed hosts
+    description: "Ce qui est saisi dans le navigateur, port compris. Séparer par des virgules."
+    description_en: "What is typed in the browser, including the port. Separate with commas."
+    required: true
+    placeholder: homepage.domain.tld
+    group: net
+  PUID:
+    type: number
+    label: UID propriétaire des fichiers
+    label_en: UID owning the files
+    default: 1000
+    group: gen
+  PGID:
+    type: number
+    label: GID propriétaire des fichiers
+    label_en: GID owning the files
+    default: 1000
+    group: gen
+
+web: { service: homepage, port: 3000 }

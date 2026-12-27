@@ -1,0 +1,42 @@
+app:
+  name: LibreTranslate
+  description: API et interface de traduction automatique hors ligne. Les modèles sont téléchargés au premier démarrage.
+  tags: [traduction, api]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+
+vars:
+  LIBRETRANSLATE_TAG:
+    type: text
+    label: "Version de l'image LibreTranslate"
+    label_en: LibreTranslate image tag
+    default: latest
+    group: gen
+  LIBRETRANSLATE_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 5000
+    group: net
+  LT_LOAD_ONLY:
+    type: text
+    label: Langues chargées
+    label_en: Loaded languages
+    description: "Codes séparés par des virgules. Moins de langues : moins de mémoire."
+    description_en: Comma-separated codes. Fewer languages use less memory.
+    default: "en,fr,es,de,it,pt"
+    group: app
+  LT_UPDATE_MODELS:
+    type: bool
+    label: Mettre à jour les modèles au démarrage
+    label_en: Update the models at startup
+    default: true
+    group: app
+
+files:
+  dirs:
+    - { path: libretranslate_models, owner: "1032:1032" }
+web: { service: libretranslate, port: 5000 }

@@ -1,0 +1,46 @@
+stack:
+  title: Hub avec PostgreSQL
+  description: "Aucun port n'est publié : le reverse proxy doit rejoindre le réseau du hub (port 8090). Le mot de passe admin initial est dans les journaux."
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  HUB_TAG:
+    type: text
+    label: "Version de l'image NGX Ops Hub"
+    label_en: NGX Ops Hub image tag
+    default: latest-pg
+    group: gen
+  HUB_PUBLIC_BASE_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://hub.domain.tld"
+    services: [ngx-ops-hub]
+    group: net
+  HUB_SECRET_KEY:
+    type: password
+    label: Clé maîtresse
+    label_en: Master key
+    description: Chiffre les secrets enregistrés. À conserver avec les sauvegardes.
+    description_en: Encrypts stored secrets. Keep it with your backups.
+    required: true
+    gen: hex-32
+    services: [ngx-ops-hub]
+    group: sec
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+
+env_files:
+  ngx-ops-hub: ngx-ops-hub.env
+web: { service: ngx-ops-hub, port: 8090 }

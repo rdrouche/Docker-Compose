@@ -1,0 +1,61 @@
+app:
+  name: Coturn
+  description: "Serveur STUN / TURN pour la visioconférence et le WebRTC (Nextcloud Talk, Jitsi, Matrix). Utilise le réseau de l'hôte."
+  tags: [webrtc, turn, stun, visioconférence]
+
+groups:
+  gen: { label: Général, label_en: General }
+  app: { label: Application, label_en: Application }
+  sec: { label: Secrets, label_en: Secrets }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  COTURN_TAG:
+    type: text
+    label: "Version de l'image Coturn"
+    label_en: Coturn image tag
+    default: latest
+    group: gen
+  TURN_REALM:
+    type: domain
+    label: Domaine (realm)
+    label_en: Domain (realm)
+    required: true
+    placeholder: turn.domain.tld
+    group: app
+  TURN_SECRET:
+    type: password
+    label: Secret partagé
+    label_en: Shared secret
+    description: "À reporter dans l'application qui utilise le serveur TURN."
+    description_en: Copy it to the application that uses the TURN server.
+    required: true
+    gen: alpha-48
+    group: sec
+  TURN_PORT:
+    type: port
+    label: "Port d'écoute (TCP et UDP)"
+    label_en: Listening port (TCP and UDP)
+    default: 3478
+    group: net
+  TURN_MIN_PORT:
+    type: port
+    label: Premier port UDP de relais
+    label_en: First UDP relay port
+    default: 49152
+    group: net
+  TURN_MAX_PORT:
+    type: port
+    label: Dernier port UDP de relais
+    label_en: Last UDP relay port
+    default: 65535
+    group: net
+
+templates:
+  - { src: turnserver.conf.tpl, dest: turnserver.conf, mode: "0644" }
+override:
+  proxy: false
+  ports: false
+  networks: false
+  envfiles: false
+  note: Le conteneur utilise directement le réseau de l'hôte

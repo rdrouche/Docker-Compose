@@ -1,0 +1,123 @@
+app:
+  name: Nextcloud et OnlyOffice
+  description: "Partage de fichiers, agenda et contacts avec édition de documents en ligne (OnlyOffice), MariaDB, Redis et tâches planifiées."
+  tags: [partage de fichiers, collaboration, bureautique]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+  redis: { label: Redis, label_en: Redis }
+  sec: { label: Secrets, label_en: Secrets }
+  smtp: { label: E-mail (SMTP), label_en: E-mail (SMTP) }
+
+vars:
+  NEXTCLOUD_TAG:
+    type: text
+    label: "Version de l'image Nextcloud"
+    label_en: Nextcloud image tag
+    default: latest
+    group: gen
+  NEXTCLOUD_OVERWRITEHOST:
+    type: domain
+    label: Nom de domaine de Nextcloud
+    label_en: Nextcloud domain name
+    required: true
+    placeholder: nextcloud.domain.tld
+    group: net
+  NEXTCLOUD_OVERWRITEPROTOCOL:
+    type: select
+    label: Protocole public
+    label_en: Public protocol
+    default: https
+    required: true
+    options:
+      - https
+      - http
+    group: net
+  NEXTCLOUD_OVERWRITECLIURL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://nextcloud.domain.tld"
+    group: net
+  NEXTCLOUD_HTTP_PORT:
+    type: port
+    label: Port HTTP de Nextcloud
+    label_en: Nextcloud HTTP port
+    default: 80
+    group: net
+  NEXTCLOUD_HTTPS_PORT:
+    type: port
+    label: Port HTTPS de Nextcloud
+    label_en: Nextcloud HTTPS port
+    default: 443
+    group: net
+  OL_HTTP_PORT:
+    type: port
+    label: "Port HTTP d'OnlyOffice"
+    label_en: OnlyOffice HTTP port
+    default: 8080
+    group: net
+  OL_HTTPS_PORT:
+    type: port
+    label: "Port HTTPS d'OnlyOffice"
+    label_en: OnlyOffice HTTPS port
+    default: 8443
+    group: net
+  NEXTCLOUD_MYSQL_DATABASE:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: nextcloud
+    group: db
+  NEXTCLOUD_MYSQL_USER:
+    type: text
+    label: Utilisateur MariaDB
+    label_en: MariaDB user
+    default: nextcloud
+    group: db
+  NEXTCLOUD_MYSQL_PASSWORD:
+    type: password
+    label: Mot de passe MariaDB
+    label_en: MariaDB password
+    required: true
+    gen: alpha-24
+    group: db
+  NEXTCLOUD_MYSQL_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe root MariaDB
+    label_en: MariaDB root password
+    required: true
+    gen: alpha-24
+    group: db
+  NEXTCLOUD_REDIS_HOST:
+    type: text
+    label: Serveur Redis
+    label_en: Redis server
+    default: nextcloud_redis
+    group: redis
+  OL_JWT_SECRET:
+    type: password
+    label: Secret JWT OnlyOffice
+    label_en: OnlyOffice JWT secret
+    description: "À reporter dans l'application OnlyOffice de Nextcloud."
+    description_en: Copy it to the OnlyOffice app in Nextcloud.
+    required: true
+    gen: alpha-40
+    group: sec
+  NEXTCLOUD_SMTP_HOST:
+    type: text
+    label: Serveur SMTP
+    label_en: SMTP server
+    default: ""
+    group: smtp
+  NEXTCLOUD_MAIL_FROM:
+    type: text
+    label: "Adresse d'expédition"
+    label_en: Sender address
+    default: ""
+    group: smtp
+
+web: { service: nextcloud_app, port: 80 }

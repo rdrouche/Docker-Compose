@@ -1,0 +1,43 @@
+stack:
+  title: Avec PostgreSQL
+  description: "Première connexion : admin / admin, à changer aussitôt."
+
+groups:
+  gen: { label: Général, label_en: General }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  POSTGRES_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: rundeck
+    group: db
+  POSTGRES_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: rundeck
+    group: db
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+
+files:
+  dirs:
+    - { path: data/rundeck, owner: "1000:0" }
+    - { path: data/rundeck-jobs-logs, owner: "1000:0" }

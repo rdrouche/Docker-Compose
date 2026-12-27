@@ -1,0 +1,21 @@
+app:
+  name: NGX Ops Hub
+  description: "Console centrale pour superviser plusieurs instances NGX Ops : alertes, inventaire, trafic et sauvegardes."
+  tags: [nginx, supervision]
+stacks:
+  hub-pg: Hub avec PostgreSQL
+
+groups:
+  gen: { label: Général, label_en: General }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen

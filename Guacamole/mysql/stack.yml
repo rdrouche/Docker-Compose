@@ -1,6 +1,6 @@
 stack:
-  - title: Avec MySQL
-  - description: ""
+  title: Avec MariaDB
+  description: Après le premier démarrage, lancer init-guacamole-db.bash pour créer les tables.
 vars:
   MYSQL_HOSTNAME:
     type: text 

@@ -1,6 +1,6 @@
 services:
   mysql:
-    image: mariadb:${DB_VERSION:-8}
+    image: mysql:${DB_VERSION:-8}
     container_name: ${NAME_CONTAINER:-mysql}
     restart: always
     volumes:
