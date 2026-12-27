@@ -1,0 +1,18 @@
+global:
+  smtp_smarthost: "smtp.domain.tld:587"
+  smtp_from: "supervision@domain.tld"
+  smtp_auth_username: ""
+  smtp_auth_password: ""
+
+route:
+  receiver: equipe
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: equipe
+    email_configs:
+      - to: "admin@domain.tld"
+        send_resolved: true

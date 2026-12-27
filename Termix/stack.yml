@@ -1,0 +1,48 @@
+app:
+  name: Termix
+  description: "Tous vos serveurs SSH dans le navigateur : terminal, fichiers et tunnels. Le premier compte créé est administrateur : le créer aussitôt après le démarrage."
+  tags: [ssh, administration, accès distant]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  TERMIX_TAG:
+    type: text
+    label: "Version de l'image Termix"
+    label_en: Termix image tag
+    default: latest
+    group: gen
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "0.0.0.0"
+    group: net
+  TERMIX_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8050
+    group: net
+
+web: { service: termix, port: 8080 }

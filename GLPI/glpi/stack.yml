@@ -53,6 +53,16 @@ vars:
     services:
       - glpi-db
     group: Database
+  GLPI_DB_HOST:
+    label: Serveur MariaDB
+    label_en: MariaDB server
+    description: Nom du service dans le compose. Obligatoire pour l'image GLPI.
+    description_en: Service name in the compose file. Required by the GLPI image.
+    default: glpi-db
+    required: true
+    services:
+      - glpi-web
+    group: Database
   GLPI_DB_NAME:
     label: Nom de la base de données
     label_en: GLPI Database name
@@ -100,6 +110,7 @@ vars:
   GLPI_REDIS_SERVER:
     label: Nom du service Redis
     label_en: Redis service name
+    default: glpi-redis
     services:
       - glpi-web
     group: GLPI

@@ -1,0 +1,53 @@
+// Les conteneurs
+discovery.docker "locaux" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "conteneurs" {
+  targets = discovery.docker.locaux.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "conteneur"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "projet"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service_name"
+  }
+}
+
+loki.source.docker "conteneurs" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.conteneurs.output
+  labels     = { source = "docker" }
+  forward_to = [loki.write.loki.receiver]
+}
+
+// Le serveur lui-même
+loki.relabel "journal" {
+  forward_to = []
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unite"
+  }
+}
+
+loki.source.journal "systeme" {
+  path          = "/var/log/journal"
+  max_age       = "1h"
+  relabel_rules = loki.relabel.journal.rules
+  labels        = { source = "journal" }
+  forward_to    = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+  external_labels = { serveur = constants.hostname }
+}

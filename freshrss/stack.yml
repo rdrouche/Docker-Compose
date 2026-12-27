@@ -1,0 +1,169 @@
+app:
+  name: FreshRSS
+  description: "Agrégateur de flux RSS auto-hébergé, multi-utilisateur, avec API pour les applications mobiles."
+  tags: [rss, veille]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  db: { label: Base de données, label_en: Database }
+  sso: { label: Authentification SSO (facultatif), label_en: SSO authentication (optional) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: always
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    services: [freshrss]
+    group: gen
+  FRESHRSS_TAG:
+    type: text
+    label: "Version de l'image FreshRSS"
+    label_en: FreshRSS image tag
+    default: latest
+    group: gen
+  BASE_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://freshrss.domain.tld"
+    group: net
+  DEFAULT_LANGUAGE:
+    type: text
+    label: Langue
+    label_en: Language
+    default: fr
+    group: app
+  CRON_MIN:
+    type: text
+    label: Minutes de rafraîchissement
+    label_en: Refresh minutes
+    description: "Minutes de chaque heure, séparées par des virgules."
+    description_en: "Minutes of each hour, separated by commas."
+    default: "3,33"
+    services: [freshrss]
+    group: app
+  ADMIN_EMAIL:
+    type: email
+    label: "E-mail de l'administrateur"
+    label_en: Administrator e-mail
+    required: true
+    placeholder: "admin@domain.tld"
+    group: admin
+  ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe du compte admin
+    label_en: Password of the admin account
+    required: true
+    gen: alpha-24
+    group: admin
+  ADMIN_API_PASSWORD:
+    type: password
+    label: "Mot de passe de l'API"
+    label_en: API password
+    required: true
+    gen: alpha-24
+    group: admin
+  DB_HOST:
+    type: text
+    label: Serveur PostgreSQL
+    label_en: PostgreSQL server
+    default: freshrss-db
+    group: db
+  DB_BASE:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: freshrss
+    group: db
+  DB_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: freshrss
+    group: db
+  DB_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+  OIDC_ENABLED:
+    type: bool
+    label: Activer OpenID Connect
+    label_en: Enable OpenID Connect
+    default: false
+    true_value: "1"
+    false_value: "0"
+    services: [freshrss]
+    group: sso
+  OIDC_PROVIDER_METADATA_URL:
+    type: url
+    label: Adresse de découverte
+    label_en: Discovery URL
+    default: ""
+    placeholder: "https://sso.domain.tld/.well-known/openid-configuration"
+    services: [freshrss]
+    group: sso
+  OIDC_CLIENT_ID:
+    type: text
+    label: Client ID
+    label_en: Client ID
+    default: ""
+    services: [freshrss]
+    group: sso
+  OIDC_CLIENT_SECRET:
+    type: password
+    label: Client secret
+    label_en: Client secret
+    default: ""
+    services: [freshrss]
+    group: sso
+  OIDC_CLIENT_CRYPTO_KEY:
+    type: password
+    label: Clé de chiffrement OIDC
+    label_en: OIDC encryption key
+    required: true
+    gen: hex-32
+    services: [freshrss]
+    group: sso
+  OIDC_REMOTE_USER_CLAIM:
+    type: text
+    label: "Champ de l'identifiant"
+    label_en: User name claim
+    default: preferred_username
+    services: [freshrss]
+    group: sso
+  OIDC_SCOPES:
+    type: text
+    label: Scopes
+    label_en: Scopes
+    default: openid profile
+    services: [freshrss]
+    group: sso
+  OIDC_X_FORWARDED_HEADERS:
+    type: text
+    label: En-têtes du reverse proxy
+    label_en: Reverse proxy headers
+    default: X-Forwarded-Port X-Forwarded-Proto X-Forwarded-Host
+    services: [freshrss]
+    group: sso
+
+files:
+  exclude: [docker-compose-traefik-external.yml]
+web: { service: freshrss, port: 80 }

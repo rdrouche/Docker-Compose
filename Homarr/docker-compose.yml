@@ -1,7 +1,7 @@
 services:
   homarr:
     container_name: homarr
-    image: ghcr.io/homarr-labs/homarr:latest
+    image: ghcr.io/homarr-labs/homarr:${HOMARR_TAG:-latest}
     restart: ${RESTART_POLICY:-always}
     networks:
       - homarr-net
@@ -11,9 +11,9 @@ services:
     env_file:
       - .env
     environment:
-      - SECRET_ENCRYPTION_KEY=6fb4c57d00005f5ed88277e64e8ca32433935fe718dd20b40edb31f70132104f
+      - SECRET_ENCRYPTION_KEY=${SECRET_ENCRYPTION_KEY:?openssl rand -hex 32}
     ports:
-      - ${PORT_EXPOSE}:7575
+      - ${PORT_EXPOSE:-7575}:7575
     depends_on:
       - homarr-postgre
   homarr-postgre:

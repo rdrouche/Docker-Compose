@@ -1,0 +1,196 @@
+app:
+  name: Alexandrie
+  description: "Notes et documentation en Markdown, alternative à Notion. Deux noms de domaine : l'application, et les fichiers. Sans Authentik, ouvrir les inscriptions le temps de créer votre compte."
+  tags: [notes, documentation, sso]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+  store: { label: Emplacements des données, label_en: Data locations }
+  sso: { label: Authentification SSO (facultatif), label_en: SSO authentication (optional) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  ALEXANDRIE_TAG:
+    type: text
+    label: "Version de l'image Alexandrie"
+    label_en: Alexandrie image tag
+    default: v8.14.4
+    group: gen
+  MYSQL_TAG:
+    type: text
+    label: "Version de l'image MySQL"
+    label_en: MySQL image tag
+    default: "8.4"
+    group: gen
+  RUSTFS_TAG:
+    type: text
+    label: "Version de l'image RustFS"
+    label_en: RustFS image tag
+    default: "1.0.7"
+    group: gen
+  FRONTEND_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://notes.domain.tld"
+    group: net
+  COOKIE_DOMAIN:
+    type: domain
+    label: Domaine des cookies
+    label_en: Cookie domain
+    description: "Le domaine de l'adresse publique."
+    description_en: The domain of the public URL.
+    required: true
+    placeholder: notes.domain.tld
+    group: net
+  CDN_URL:
+    type: url
+    label: Adresse publique des fichiers
+    label_en: Public URL of the files
+    required: true
+    placeholder: "https://notes-fichiers.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  FRONTEND_PORT:
+    type: port
+    label: "Port de l'interface"
+    label_en: Interface port
+    default: 8200
+    group: net
+  BACKEND_PORT:
+    type: port
+    label: "Port de l'API"
+    label_en: API port
+    description: Le reverse proxy y envoie /api.
+    description_en: The reverse proxy sends /api there.
+    default: 8201
+    group: net
+  S3_PORT:
+    type: port
+    label: Port des fichiers
+    label_en: Files port
+    default: 9000
+    group: net
+  DISABLE_SIGNUP:
+    type: bool
+    label: Interdire les inscriptions
+    label_en: Forbid sign-ups
+    default: true
+    group: app
+  ADMIN_ACCOUNTS:
+    type: text
+    label: Identifiants des administrateurs
+    label_en: Administrator identifiers
+    description: "Numéro du compte, visible après sa création."
+    description_en: "Account number, visible once created."
+    default: ""
+    group: admin
+  JWT_SECRET:
+    type: password
+    label: Secret des sessions
+    label_en: Session secret
+    required: true
+    gen: hex-32
+    group: sec
+  MYSQL_PASSWORD:
+    type: password
+    label: Mot de passe MySQL
+    label_en: MySQL password
+    required: true
+    gen: hex-24
+    group: db
+  MYSQL_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe root MySQL
+    label_en: MySQL root password
+    required: true
+    gen: hex-24
+    group: db
+  S3_ENDPOINT:
+    type: text
+    label: Serveur S3
+    label_en: S3 server
+    default: "rustfs:9000"
+    group: store
+  S3_SECURE:
+    type: bool
+    label: Serveur S3 en HTTPS
+    label_en: S3 server in HTTPS
+    default: false
+    group: store
+  S3_BUCKET:
+    type: text
+    label: Bucket
+    label_en: Bucket
+    default: alexandrie
+    group: store
+  S3_ACCESS_KEY:
+    type: text
+    label: Identifiant S3
+    label_en: S3 access key
+    default: alexandrie
+    group: store
+  S3_SECRET_KEY:
+    type: password
+    label: Clé secrète S3
+    label_en: S3 secret key
+    required: true
+    gen: hex-24
+    group: store
+  OIDC_CONFIG_URL:
+    type: url
+    label: Adresse de découverte OpenID
+    label_en: OpenID discovery URL
+    default: ""
+    placeholder: "https://auth.domain.tld/application/o/alexandrie/.well-known/openid-configuration"
+    group: sso
+  OIDC_CLIENT_ID:
+    type: text
+    label: Client ID
+    label_en: Client ID
+    default: ""
+    group: sso
+  OIDC_CLIENT_SECRET:
+    type: password
+    label: Client secret
+    label_en: Client secret
+    default: ""
+    group: sso
+  OIDC_AUTO_REDIRECT:
+    type: select
+    label: Connexion directe par OpenID
+    label_en: Direct sign-in with OpenID
+    default: ""
+    options:
+      - { value: authentik, label: Oui, label_en: "Yes" }
+    group: sso
+  DISABLE_NATIVE_LOGIN:
+    type: bool
+    label: Désactiver les comptes locaux
+    label_en: Disable local accounts
+    default: false
+    group: sso
+
+web: { service: frontend, port: 8200 }

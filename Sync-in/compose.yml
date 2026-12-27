@@ -1,0 +1,51 @@
+services:
+  sync-in:
+    image: syncin/server:${SYNCIN_TAG:-2.7.1}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      INIT_ADMIN: "true"
+      INIT_ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
+      INIT_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?mot de passe requis}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${SYNCIN_PORT:-8080}:8080"
+    volumes:
+      - ./environment.yaml:/app/environment/environment.yaml:ro
+      - donnees:/app/data
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  mariadb:
+    image: mariadb:${MARIADB_TAG:-11}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command:
+      - --event-scheduler=ON
+      - --innodb_ft_cache_size=16000000
+      - --max-allowed-packet=1G
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_uca1400_ai_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?mot de passe requis}
+      MARIADB_DATABASE: sync_in
+    volumes:
+      - base:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 6
+      start_period: 30s
+
+  collabora:
+    image: collabora/code:${COLLABORA_TAG:-latest}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      aliasgroup1: ${SYNCIN_URL:?adresse publique requise}:443
+      extra_params: --o:ssl.enable=false --o:ssl.termination=true --o:admin_console.enable=false
+    cap_add:
+      - SYS_ADMIN
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${COLLABORA_PORT:-9980}:9980"
+
+volumes:
+  base:
+  donnees:

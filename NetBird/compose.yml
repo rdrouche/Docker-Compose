@@ -1,0 +1,44 @@
+services:
+  dashboard:
+    image: netbirdio/dashboard:${NETBIRD_DASHBOARD_TAG:-v2.103.1}
+    container_name: netbird-dashboard
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      NETBIRD_MGMT_API_ENDPOINT: ${NETBIRD_URL:?adresse publique requise}
+      NETBIRD_MGMT_GRPC_API_ENDPOINT: ${NETBIRD_URL}
+      AUTH_AUDIENCE: netbird-dashboard
+      AUTH_CLIENT_ID: netbird-dashboard
+      AUTH_CLIENT_SECRET: ""
+      AUTH_AUTHORITY: ${NETBIRD_URL}/oauth2
+      USE_AUTH0: "false"
+      AUTH_SUPPORTED_SCOPES: openid profile email groups
+      AUTH_REDIRECT_URI: /nb-auth
+      AUTH_SILENT_REDIRECT_URI: /nb-silent-auth
+      LETSENCRYPT_DOMAIN: none
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${NETBIRD_DASHBOARD_PORT:-8080}:80"
+    networks: [netbird]
+
+  netbird-server:
+    image: netbirdio/netbird-server:${NETBIRD_TAG:-0.86.0}
+    container_name: netbird-server
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      NB_DISABLE_GEOLOCATION: "${NETBIRD_DISABLE_GEO:-false}"
+    command: ["--config", "/etc/netbird/config.yaml"]
+    volumes:
+      - donnees:/var/lib/netbird
+      - ./config.yaml:/etc/netbird/config.yaml:ro
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${NETBIRD_SERVER_PORT:-8081}:80"
+      - "${NETBIRD_STUN_PORT:-3478}:3478/udp"
+    networks: [netbird]
+
+networks:
+  netbird:
+    ipam:
+      config:
+        - subnet: 172.30.60.0/24
+
+volumes:
+  donnees:

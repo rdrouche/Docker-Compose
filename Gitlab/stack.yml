@@ -1,0 +1,110 @@
+app:
+  name: GitLab CE
+  description: "Forge logicielle complète : dépôts Git, CI/CD, registre. Prévoir 4 Go de mémoire et plusieurs minutes au premier démarrage."
+  tags: [git, forge, ci/cd]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  smtp: { label: E-mail (SMTP), label_en: E-mail (SMTP) }
+
+vars:
+  GITLAB_TAG:
+    type: text
+    label: "Version de l'image GitLab"
+    label_en: GitLab image tag
+    default: latest
+    group: gen
+  GITLAB_HOSTNAME:
+    type: domain
+    label: "Nom d'hôte"
+    label_en: Host name
+    required: true
+    placeholder: git.domain.tld
+    group: net
+  GITLAB_EXTERNAL_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    description: "Le HTTPS est assuré par le reverse proxy : GitLab écoute en HTTP."
+    description_en: "HTTPS is handled by the reverse proxy: GitLab listens on HTTP."
+    required: true
+    placeholder: "https://git.domain.tld"
+    group: net
+  GITLAB_HTTP_PORT:
+    type: port
+    label: Port HTTP publié
+    label_en: Published HTTP port
+    default: 80
+    group: net
+  GITLAB_HTTPS_PORT:
+    type: port
+    label: Port HTTPS publié
+    label_en: Published HTTPS port
+    default: 443
+    group: net
+  GITLAB_SSH_PORT:
+    type: port
+    label: Port SSH publié
+    label_en: Published SSH port
+    default: 222
+    group: net
+  GITLAB_ROOT_EMAIL:
+    type: email
+    label: E-mail du compte root
+    label_en: Root account e-mail
+    required: true
+    placeholder: "admin@domain.tld"
+    services: [gitlab]
+    group: admin
+  GITLAB_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe du compte root
+    label_en: Root account password
+    description: Pris en compte au premier démarrage seulement.
+    description_en: Only used at first startup.
+    required: true
+    gen: alpha-24
+    services: [gitlab]
+    group: admin
+  GITLAB_SMTP_ENABLE:
+    type: bool
+    label: "Activer l'envoi d'e-mails"
+    label_en: Enable e-mail delivery
+    default: false
+    group: smtp
+  GITLAB_SMTP_HOST:
+    type: text
+    label: Serveur SMTP
+    label_en: SMTP server
+    default: localhost
+    group: smtp
+  GITLAB_SMTP_PORT:
+    type: port
+    label: Port SMTP
+    label_en: SMTP port
+    default: 25
+    group: smtp
+  GITLAB_SMTP_DOMAIN:
+    type: text
+    label: Domaine SMTP
+    label_en: SMTP domain
+    default: localhost
+    group: smtp
+  GITLAB_EMAIL_FROM:
+    type: text
+    label: "Adresse d'expédition"
+    label_en: Sender address
+    default: "gitlab@localhost"
+    group: smtp
+
+env_files:
+  gitlab: gitlab.env
+templates:
+  - { src: gitlab-omnibus-config.rb.tpl, dest: gitlab-omnibus-config.rb, mode: "0644" }
+files:
+  exclude: [generate-gitlab-omnibus-env.sh]
+override:
+  envfiles: false
+web: { service: gitlab, port: 80 }

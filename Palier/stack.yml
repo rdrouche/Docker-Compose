@@ -1,0 +1,65 @@
+app:
+  name: Palier
+  description: "Met à jour vos conteneurs Docker après un contrôle de santé, avec retour arrière. Chaque mise à jour est validée par vous ; label palier.auto sur un service pour l'automatiser."
+  tags: [docker, mises à jour]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  store: { label: Emplacements des données, label_en: Data locations }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  PALIER_TAG:
+    type: text
+    label: "Version de l'image Palier"
+    label_en: Palier image tag
+    default: "0.9.5"
+    group: gen
+  DOCKER_GID:
+    type: number
+    label: "GID du groupe docker de l'hôte"
+    label_en: GID of the host docker group
+    description: "À lire sur l'hôte : getent group docker"
+    description_en: "Read it on the host: getent group docker"
+    default: 999
+    group: gen
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  PALIER_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+  STACKS_DIR:
+    type: path
+    label: Dossier de vos stacks
+    label_en: Folder of your stacks
+    description: Le même chemin est utilisé dans le conteneur.
+    description_en: The same path is used in the container.
+    default: /srv/stacks
+    group: store
+
+web: { service: palier, port: 8080 }

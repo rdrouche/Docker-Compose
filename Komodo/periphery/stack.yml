@@ -1,0 +1,56 @@
+stack:
+  title: Periphery (agent)
+  description: "À installer sur chaque serveur Docker à gérer. Il se connecte à Core : aucun port à ouvrir."
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  sec: { label: Secrets, label_en: Secrets }
+  store: { label: Emplacements des données, label_en: Data locations }
+
+vars:
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  KOMODO_TAG:
+    type: text
+    label: "Version de l'image Komodo"
+    label_en: Komodo image tag
+    default: "2.4.0"
+    group: gen
+  PERIPHERY_CORE_ADDRESS:
+    type: text
+    label: Adresse de Core
+    label_en: Core address
+    required: true
+    placeholder: "wss://komodo.domain.tld"
+    pattern: "^wss?://"
+    group: net
+  PERIPHERY_CONNECT_AS:
+    type: text
+    label: Nom de ce serveur
+    label_en: Name of this server
+    required: true
+    placeholder: srv-docker-1
+    group: app
+  PERIPHERY_ONBOARDING_KEY:
+    type: password
+    label: "Clé d'inscription"
+    label_en: Onboarding key
+    description: "Créée dans Komodo, page des serveurs."
+    description_en: "Created in Komodo, servers page."
+    required: warn
+    group: sec
+  PERIPHERY_ROOT_DIRECTORY:
+    type: path
+    label: Dossier de travail
+    label_en: Working folder
+    default: /etc/komodo
+    group: store
+
+override:
+  proxy: false

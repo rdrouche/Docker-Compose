@@ -128,12 +128,12 @@ services:
       - clamav-socket:/tmp
       - clamav-db:/var/lib/clamav
 
-# For use volume uncomment bellow and remove ./ in volumes
-#volumes:
-#  opencloud-config:
-#  opencloud-data:
-#  clamav-db:
-#  clamav-socket:
+volumes:
+  clamav-db:
+  clamav-socket:
+  # For use volume uncomment bellow and remove ./ in volumes
+  #opencloud-config:
+  #opencloud-data:
 
 networks:
   opencloud-net:

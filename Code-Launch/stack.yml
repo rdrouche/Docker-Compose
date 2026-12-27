@@ -14,7 +14,7 @@ vars:
     default: latest
     placeholder: latest
   RESTART_POLICY:
-    type: test
+    type: text
     default: unless-stopped
   APP_PUBLIC_URL:
     type: url

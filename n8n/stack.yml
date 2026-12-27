@@ -1,0 +1,107 @@
+app:
+  name: n8n
+  description: "Automatisation de flux de travail entre applications, avec PostgreSQL."
+  tags: [automatisation, workflow]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  N8N_TAG:
+    type: text
+    label: "Version de l'image n8n"
+    label_en: n8n image tag
+    default: latest
+    group: gen
+  GENERIC_TIMEZONE:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  WEBHOOK_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://n8n.domain.tld"
+    group: net
+  VUE_APP_URL_BASE_API:
+    type: url
+    label: "Adresse de l'interface"
+    label_en: Interface URL
+    description: "En général la même que l'adresse publique."
+    description_en: Usually the same as the public URL.
+    required: true
+    placeholder: "https://n8n.domain.tld"
+    group: net
+  WEBHOOK_TUNNEL_URL:
+    type: url
+    label: Adresse des webhooks
+    label_en: Webhook URL
+    required: true
+    placeholder: "https://n8n.domain.tld"
+    group: net
+  N8N_PROTOCOL:
+    type: select
+    label: Protocole public
+    label_en: Public protocol
+    default: https
+    required: true
+    options:
+      - https
+      - http
+    group: net
+  N8N_SECURE_COOKIE:
+    type: bool
+    label: Cookie réservé au HTTPS
+    label_en: HTTPS-only cookie
+    description: À activer derrière un reverse proxy HTTPS.
+    description_en: Turn it on behind an HTTPS reverse proxy.
+    default: false
+    group: net
+  N8N_PORT_PUBLISH:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 5678
+    group: net
+  POSTGRES_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: n8n
+    group: db
+  POSTGRES_USER:
+    type: text
+    label: Administrateur PostgreSQL
+    label_en: PostgreSQL administrator
+    default: n8n_root
+    group: db
+  POSTGRES_PASSWORD:
+    type: password
+    label: "Mot de passe de l'administrateur"
+    label_en: Administrator password
+    required: true
+    gen: alpha-24
+    group: db
+  POSTGRES_NON_ROOT_USER:
+    type: text
+    label: Utilisateur de n8n
+    label_en: n8n user
+    default: n8n
+    group: db
+  POSTGRES_NON_ROOT_PASSWORD:
+    type: password
+    label: "Mot de passe de l'utilisateur n8n"
+    label_en: n8n user password
+    required: true
+    gen: alpha-24
+    group: db
+
+files:
+  dirs:
+    - { path: n8n_storage, owner: "1000:1000" }
+web: { service: n8n, port: 5678 }

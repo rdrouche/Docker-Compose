@@ -23,8 +23,10 @@ services:
     image: ghcr.io/patchmon/patchmon-server:latest
     restart: unless-stopped
     env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST:-database}:5432/${POSTGRES_DB}
     ports:
-      - "3000:3000"
+      - "${PATCHMON_PORT:-3000}:3000"
     networks:
       - patchmon-internal
     depends_on:

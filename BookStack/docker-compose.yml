@@ -9,7 +9,7 @@ services:
     volumes:
       - ./data/bookstack:/config
     ports:
-      - ${APP_POST:80}
+      - ${APP_PORT:-6875}:80
 
   bookstack-db:
     image: mariadb:${MARIADB_TAG:-11}
@@ -45,7 +45,7 @@ services:
       - MYSQL_DATABASE=${DB_DATABASE}
       - MYSQL_USER=${DB_USERNAME}
       - MYSQL_PASSWORD=${DB_PASSWORD}
-      - MARIADB_AUTO_UPGRADE={$MARIADB_AUTO_UPGRADE:-1}
+      - MARIADB_AUTO_UPGRADE=${MARIADB_AUTO_UPGRADE:-1}
     volumes:
       - ./data/mariadb:/var/lib/mysql
     healthcheck:

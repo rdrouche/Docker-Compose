@@ -1,0 +1,9 @@
+app:
+  name: Wazuh
+  description: "Plateforme SIEM et XDR. Incomplète : les certificats et le dossier config/ du dépôt officiel wazuh-docker doivent être ajoutés avant le démarrage."
+  tags: [sécurité, siem]
+
+
+override:
+  envfiles: false
+web: { service: wazuh.dashboard, port: 5601 }

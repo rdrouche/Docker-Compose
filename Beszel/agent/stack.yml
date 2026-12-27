@@ -1,0 +1,41 @@
+stack:
+  title: Agent
+  description: "À installer sur chaque serveur Docker. Le jeton et la clé s'affichent dans le hub, bouton « Ajouter un système »."
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+
+vars:
+  BESZEL_TAG:
+    type: text
+    label: "Version de l'image Beszel"
+    label_en: Beszel image tag
+    default: "0.21.2"
+    group: gen
+  HUB_URL:
+    type: url
+    label: Adresse du hub
+    label_en: Hub URL
+    required: true
+    placeholder: "https://beszel.domain.tld"
+    group: net
+  TOKEN:
+    type: password
+    label: Jeton
+    label_en: Token
+    required: warn
+    group: sec
+  KEY:
+    type: text
+    label: Clé publique du hub
+    label_en: Hub public key
+    required: warn
+    placeholder: ssh-ed25519 AAAA…
+    group: sec
+
+override:
+  proxy: false
+  ports: false
+  networks: false

@@ -1,0 +1,15 @@
+services:
+  beszel-agent:
+    image: henrygd/beszel-agent:${BESZEL_TAG:-0.21.2}
+    container_name: beszel-agent
+    restart: ${RESTART_POLICY:-unless-stopped}
+    network_mode: host
+    volumes:
+      - ./beszel_agent_data:/var/lib/beszel-agent
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket:ro
+    environment:
+      HUB_URL: ${HUB_URL:?adresse du hub requise}
+      TOKEN: ${TOKEN:?jeton requis}
+      KEY: ${KEY:?cle publique du hub requise}
+      DISABLE_SSH: "true"

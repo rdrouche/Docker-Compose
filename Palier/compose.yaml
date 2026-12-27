@@ -1,0 +1,24 @@
+name: palier
+
+services:
+  palier:
+    image: ghcr.io/kolapsis/palier:${PALIER_TAG:-0.9.5}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    group_add:
+      - "${DOCKER_GID:-999}"
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PALIER_PORT:-8080}:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - donnees:/var/lib/palier
+      - ${STACKS_DIR:-/srv/stacks}:${STACKS_DIR:-/srv/stacks}
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      PALIER_AUTO: "off"
+      PALIER_LISTEN: ":8080"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE]
+
+volumes:
+  donnees:

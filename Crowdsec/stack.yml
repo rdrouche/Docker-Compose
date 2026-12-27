@@ -1,0 +1,36 @@
+app:
+  name: CrowdSec
+  description: "Détection d'intrusion collaborative : analyse les journaux de l'hôte et partage les adresses malveillantes. Le blocage demande un « bouncer » en plus."
+  tags: [sécurité, ids, journaux]
+
+groups:
+  gen: { label: Général, label_en: General }
+  app: { label: Application, label_en: Application }
+
+vars:
+  CROWDSEC_TAG:
+    type: text
+    label: "Version de l'image CrowdSec"
+    label_en: CrowdSec image tag
+    default: latest
+    group: gen
+  COLLECTIONS:
+    type: text
+    label: Collections installées
+    label_en: Installed collections
+    description: "Séparées par des espaces, voir hub.crowdsec.net."
+    description_en: "Separated by spaces, see hub.crowdsec.net."
+    default: crowdsecurity/nginx crowdsecurity/sshd
+    group: app
+  GID:
+    type: number
+    label: GID autorisé à lire les journaux
+    label_en: GID allowed to read the logs
+    description: "Groupe « adm » de l'hôte : getent group adm."
+    description_en: "Host \"adm\" group: getent group adm."
+    default: 1000
+    group: app
+
+override:
+  proxy: false
+  networks: false

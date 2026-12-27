@@ -1,0 +1,131 @@
+app:
+  name: Authentik
+  description: "Fournisseur d'identité auto-hébergé (SSO) : OpenID Connect, SAML, LDAP et proxy. Au premier démarrage, ouvrir /if/flow/initial-setup/ pour créer le compte administrateur."
+  tags: [sso, openid, saml, ldap, authentification]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+  smtp: { label: E-mail (SMTP), label_en: E-mail (SMTP) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  AUTHENTIK_TAG:
+    type: text
+    label: "Version de l'image Authentik"
+    label_en: Authentik image tag
+    default: "2026.5.6"
+    group: gen
+  AUTHENTIK_IMAGE:
+    type: text
+    label: Image Docker
+    label_en: Docker image
+    default: ghcr.io/goauthentik/server
+    group: gen
+  COMPOSE_PORT_HTTP:
+    type: port
+    label: Port HTTP publié
+    label_en: Published HTTP port
+    default: 9000
+    group: net
+  COMPOSE_PORT_HTTPS:
+    type: port
+    label: Port HTTPS publié
+    label_en: Published HTTPS port
+    default: 9443
+    group: net
+  AUTHENTIK_SECRET_KEY:
+    type: password
+    label: Clé secrète
+    label_en: Secret key
+    description: "Signe les sessions. Ne plus la changer après l'installation."
+    description_en: Signs sessions. Do not change it after installation.
+    required: true
+    gen: alpha-60
+    services: [authentik, worker]
+    group: sec
+  PG_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: authentik
+    group: db
+  PG_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: authentik
+    group: db
+  PG_PASS:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-36
+    group: db
+  AUTHENTIK_EMAIL__HOST:
+    type: text
+    label: Serveur SMTP
+    label_en: SMTP server
+    default: localhost
+    services: [authentik, worker]
+    group: smtp
+  AUTHENTIK_EMAIL__PORT:
+    type: port
+    label: Port SMTP
+    label_en: SMTP port
+    default: 25
+    services: [authentik, worker]
+    group: smtp
+  AUTHENTIK_EMAIL__USERNAME:
+    type: text
+    label: Utilisateur SMTP
+    label_en: SMTP user
+    default: ""
+    services: [authentik, worker]
+    group: smtp
+  AUTHENTIK_EMAIL__PASSWORD:
+    type: password
+    label: Mot de passe SMTP
+    label_en: SMTP password
+    default: ""
+    services: [authentik, worker]
+    group: smtp
+  AUTHENTIK_EMAIL__USE_TLS:
+    type: bool
+    label: STARTTLS (port 587)
+    label_en: STARTTLS (port 587)
+    default: false
+    services: [authentik, worker]
+    group: smtp
+  AUTHENTIK_EMAIL__USE_SSL:
+    type: bool
+    label: TLS direct (port 465)
+    label_en: Implicit TLS (port 465)
+    default: false
+    services: [authentik, worker]
+    group: smtp
+  AUTHENTIK_EMAIL__FROM:
+    type: email
+    label: "Adresse d'expédition"
+    label_en: Sender address
+    default: "authentik@localhost.localdomain"
+    services: [authentik, worker]
+    group: smtp
+
+services:
+  postgresql: { label: PostgreSQL }
+  authentik: { label: Serveur, label_en: Server }
+  worker: { label: Tâches de fond, label_en: Background worker }
+web: { service: authentik, port: 9000 }

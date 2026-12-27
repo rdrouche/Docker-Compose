@@ -1,0 +1,159 @@
+app:
+  name: Mattermost
+  description: "Messagerie d'équipe auto-hébergée, alternative à Slack et Teams, avec appels audio."
+  tags: [messagerie, collaboration]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+  store: { label: Emplacements des données, label_en: Data locations }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  MATTERMOST_IMAGE:
+    type: select
+    label: Édition
+    label_en: Edition
+    default: mattermost-enterprise-edition
+    required: true
+    options:
+      - { value: mattermost-enterprise-edition, label: Enterprise (gratuite sans licence), label_en: Enterprise (free without a licence) }
+      - { value: mattermost-team-edition, label: Team (libre), label_en: Team (open source) }
+    group: gen
+  MATTERMOST_IMAGE_TAG:
+    type: text
+    label: "Version de l'image Mattermost"
+    label_en: Mattermost image tag
+    default: "10.12"
+    group: gen
+  POSTGRES_IMAGE_TAG:
+    type: text
+    label: "Version de l'image PostgreSQL"
+    label_en: PostgreSQL image tag
+    default: "13-alpine"
+    group: gen
+  MM_SERVICESETTINGS_SITEURL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://mattermost.domain.tld"
+    group: net
+  APP_PORT:
+    type: port
+    label: Port web publié
+    label_en: Published web port
+    default: 8065
+    group: net
+  CALLS_PORT:
+    type: port
+    label: Port des appels (TCP et UDP)
+    label_en: Calls port (TCP and UDP)
+    default: 8443
+    group: net
+  POSTGRES_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: mattermost
+    group: db
+  POSTGRES_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: mmuser
+    group: db
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+  MM_SQLSETTINGS_DRIVERNAME:
+    type: text
+    label: Pilote de base
+    label_en: Database driver
+    default: postgres
+    group: db
+  POSTGRES_DATA_PATH:
+    type: path
+    label: Données PostgreSQL
+    label_en: PostgreSQL data
+    default: ./volumes/db/var/lib/postgresql/data
+    group: store
+  MATTERMOST_CONFIG_PATH:
+    type: path
+    label: Configuration
+    label_en: Configuration
+    default: ./volumes/app/mattermost/config
+    group: store
+  MATTERMOST_DATA_PATH:
+    type: path
+    label: Fichiers envoyés
+    label_en: Uploaded files
+    default: ./volumes/app/mattermost/data
+    group: store
+  MATTERMOST_LOGS_PATH:
+    type: path
+    label: Journaux
+    label_en: Logs
+    default: ./volumes/app/mattermost/logs
+    group: store
+  MATTERMOST_PLUGINS_PATH:
+    type: path
+    label: Extensions
+    label_en: Plugins
+    default: ./volumes/app/mattermost/plugins
+    group: store
+  MATTERMOST_CLIENT_PLUGINS_PATH:
+    type: path
+    label: Extensions du client web
+    label_en: Web client plugins
+    default: ./volumes/app/mattermost/client/plugins
+    group: store
+  MATTERMOST_BLEVE_INDEXES_PATH:
+    type: path
+    label: Index de recherche
+    label_en: Search indexes
+    default: ./volumes/app/mattermost/bleve-indexes
+    group: store
+  MM_BLEVESETTINGS_INDEXDIR:
+    type: path
+    label: "Dossier d'index dans le conteneur"
+    label_en: Index folder in the container
+    default: /mattermost/bleve-indexes
+    group: store
+  MATTERMOST_CONTAINER_READONLY:
+    type: bool
+    label: Conteneur en lecture seule
+    label_en: Read-only container
+    default: false
+    group: gen
+
+files:
+  exclude: [docker-compose.override.yml, docker-compose.without-nginx.yml]
+  dirs:
+    - { path: volumes/app/mattermost/config, owner: "2000:2000" }
+    - { path: volumes/app/mattermost/data, owner: "2000:2000" }
+    - { path: volumes/app/mattermost/logs, owner: "2000:2000" }
+    - { path: volumes/app/mattermost/plugins, owner: "2000:2000" }
+    - { path: volumes/app/mattermost/client/plugins, owner: "2000:2000" }
+    - { path: volumes/app/mattermost/bleve-indexes, owner: "2000:2000" }
+web: { service: mattermost, port: 8065 }

@@ -1,0 +1,166 @@
+app:
+  name: Prometheus et Grafana
+  description: "Supervision des serveurs, des conteneurs et des sites web : mesures, tableaux de bord et alertes par e-mail."
+  tags: [supervision, prometheus, grafana]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  app: { label: Application, label_en: Application }
+  smtp: { label: E-mail (SMTP), label_en: E-mail (SMTP) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  PROMETHEUS_TAG:
+    type: text
+    label: "Version de l'image Prometheus"
+    label_en: Prometheus image tag
+    default: v3.17.0
+    group: gen
+  GRAFANA_TAG:
+    type: text
+    label: "Version de l'image Grafana"
+    label_en: Grafana image tag
+    default: "13.4.1"
+    group: gen
+  ALERTMANAGER_TAG:
+    type: text
+    label: "Version de l'image Alertmanager"
+    label_en: Alertmanager image tag
+    default: v0.35.1
+    group: gen
+  NODE_EXPORTER_TAG:
+    type: text
+    label: "Version de l'image node-exporter"
+    label_en: node-exporter image tag
+    default: v1.13.1
+    group: gen
+  CADVISOR_TAG:
+    type: text
+    label: "Version de l'image cAdvisor"
+    label_en: cAdvisor image tag
+    default: "0.61.1"
+    group: gen
+  BLACKBOX_TAG:
+    type: text
+    label: "Version de l'image blackbox-exporter"
+    label_en: blackbox-exporter image tag
+    default: v0.30.0
+    group: gen
+  GRAFANA_URL:
+    type: url
+    label: Adresse publique de Grafana
+    label_en: Grafana public URL
+    required: true
+    placeholder: "https://grafana.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  GRAFANA_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 3000
+    group: net
+  GRAFANA_ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe du compte admin
+    label_en: Password of the admin account
+    required: true
+    gen: alpha-24
+    group: admin
+  GRAFANA_LANGUAGE:
+    type: text
+    label: Langue de Grafana
+    label_en: Grafana language
+    default: fr-FR
+    group: app
+  PROMETHEUS_RETENTION:
+    type: text
+    label: Durée de conservation
+    label_en: Retention time
+    default: "30d"
+    group: app
+  PROMETHEUS_MAX_SIZE:
+    type: text
+    label: Taille maximale des mesures
+    label_en: Maximum metrics size
+    default: "10GB"
+    group: app
+  SERVER_NAME:
+    type: text
+    label: Nom de ce serveur dans les graphiques
+    label_en: Name of this server in the charts
+    default: srv-docker-01
+    group: app
+  PROBE_URL:
+    type: url
+    label: Site à surveiller
+    label_en: Website to monitor
+    description: "Pour en ajouter : prometheus/prometheus.yml."
+    description_en: "To add more: prometheus/prometheus.yml."
+    required: true
+    placeholder: "https://www.domain.tld"
+    group: app
+  ALERT_TO:
+    type: email
+    label: Destinataire des alertes
+    label_en: Alert recipient
+    required: true
+    placeholder: "admin@domain.tld"
+    group: smtp
+  SMTP_HOST:
+    type: text
+    label: Serveur SMTP
+    label_en: SMTP server
+    required: true
+    placeholder: smtp.domain.tld
+    group: smtp
+  SMTP_PORT:
+    type: port
+    label: Port SMTP
+    label_en: SMTP port
+    default: 587
+    group: smtp
+  SMTP_FROM:
+    type: email
+    label: "Adresse d'expédition"
+    label_en: Sender address
+    required: true
+    placeholder: "supervision@domain.tld"
+    group: smtp
+  SMTP_USER:
+    type: text
+    label: Utilisateur SMTP
+    label_en: SMTP user
+    default: ""
+    group: smtp
+  SMTP_PASSWORD:
+    type: password
+    label: Mot de passe SMTP
+    label_en: SMTP password
+    default: ""
+    group: smtp
+
+templates:
+  - { src: prometheus/prometheus.yml.tpl, dest: prometheus/prometheus.yml, mode: "0644" }
+  - { src: alertmanager/alertmanager.yml.tpl, dest: alertmanager/alertmanager.yml, mode: "0644" }
+override:
+  envfiles: false
+web: { service: grafana, port: 3000 }

@@ -1,0 +1,22 @@
+app:
+  name: Arcane
+  description: "Gestion de serveurs Docker et de stacks Compose dans le navigateur, avec agents distants."
+  tags: [docker, administration]
+stacks:
+  manager: Manager (interface)
+  agent: Agent
+
+groups:
+  gen: { label: Général, label_en: General }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen

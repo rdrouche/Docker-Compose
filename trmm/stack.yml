@@ -1,0 +1,181 @@
+app:
+  name: Tactical RMM
+  description: "Gestion à distance de postes Windows, Linux et macOS, avec MeshCentral. Trois sous-domaines et un certificat sont nécessaires."
+  tags: [rmm, supervision, accès distant]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  app: { label: Application, label_en: Application }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  IMAGE_REPO:
+    type: text
+    label: Dépôt des images
+    label_en: Image repository
+    default: tacticalrmm/
+    group: gen
+  VERSION:
+    type: text
+    label: "Version de l'image Tactical RMM"
+    label_en: Tactical RMM image tag
+    default: latest
+    group: gen
+  APP_HOST:
+    type: domain
+    label: "Domaine de l'interface"
+    label_en: Interface domain
+    required: true
+    placeholder: rmm.domain.tld
+    group: net
+  API_HOST:
+    type: domain
+    label: "Domaine de l'API"
+    label_en: API domain
+    required: true
+    placeholder: api.domain.tld
+    group: net
+  MESH_HOST:
+    type: domain
+    label: Domaine de MeshCentral
+    label_en: MeshCentral domain
+    required: true
+    placeholder: mesh.domain.tld
+    group: net
+  CSRF_COOKIE_DOMAIN:
+    type: text
+    label: Domaine du cookie CSRF
+    label_en: CSRF cookie domain
+    default: ""
+    group: net
+  SESSION_COOKIE_DOMAIN:
+    type: text
+    label: Domaine du cookie de session
+    label_en: Session cookie domain
+    default: ""
+    group: net
+  TRMM_HTTP_PORT:
+    type: port
+    label: Port HTTP publié
+    label_en: Published HTTP port
+    default: 80
+    group: net
+  TRMM_HTTPS_PORT:
+    type: port
+    label: Port HTTPS publié
+    label_en: Published HTTPS port
+    default: 443
+    group: net
+  CERT_PUB_KEY:
+    type: text
+    label: "Certificat complet, en base64"
+    label_en: "Full certificate, in base64"
+    description: "base64 -w 0 fullchain.pem. Vide : certificat auto-signé."
+    description_en: "base64 -w 0 fullchain.pem. Empty: self-signed certificate."
+    default: ""
+    group: net
+  CERT_PRIV_KEY:
+    type: password
+    label: "Clé privée, en base64"
+    label_en: "Private key, in base64"
+    default: ""
+    group: net
+  TRMM_USER:
+    type: text
+    label: Compte administrateur
+    label_en: Administrator account
+    default: tactical
+    required: true
+    group: admin
+  TRMM_PASS:
+    type: password
+    label: Mot de passe administrateur
+    label_en: Administrator password
+    required: true
+    gen: alpha-24
+    group: admin
+  MESH_USER:
+    type: text
+    label: Compte MeshCentral
+    label_en: MeshCentral account
+    description: En minuscules.
+    description_en: Lower case.
+    default: tactical
+    required: true
+    pattern: "^[a-z0-9_-]+$"
+    group: admin
+  MESH_PASS:
+    type: password
+    label: Mot de passe MeshCentral
+    label_en: MeshCentral password
+    required: true
+    gen: alpha-24
+    group: admin
+  MESH_PERSISTENT_CONFIG:
+    type: bool
+    label: Conserver la configuration MeshCentral modifiée
+    label_en: Keep the edited MeshCentral configuration
+    default: false
+    true_value: "1"
+    false_value: "0"
+    group: app
+  POSTGRES_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: postgres
+    group: db
+  POSTGRES_PASS:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+  MONGODB_USER:
+    type: text
+    label: Utilisateur MongoDB
+    label_en: MongoDB user
+    default: mongouser
+    group: db
+  MONGODB_PASSWORD:
+    type: password
+    label: Mot de passe MongoDB
+    label_en: MongoDB password
+    required: true
+    gen: alpha-24
+    group: db
+  TRMM_DISABLE_WEB_TERMINAL:
+    type: bool
+    label: Désactiver le terminal web
+    label_en: Disable the web terminal
+    default: false
+    true_value: "True"
+    false_value: "False"
+    group: app
+  TRMM_DISABLE_SERVER_SCRIPTS:
+    type: bool
+    label: Désactiver les scripts côté serveur
+    label_en: Disable server-side scripts
+    default: false
+    true_value: "True"
+    false_value: "False"
+    group: app
+  TRMM_DISABLE_SSO:
+    type: bool
+    label: Désactiver le SSO
+    label_en: Disable SSO
+    default: false
+    true_value: "True"
+    false_value: "False"
+    group: app
+
+files:
+  dirs:
+    - { path: data/tactical_data, owner: "1000:1000" }
+    - { path: data/mesh_data, owner: "1000:1000" }
+    - { path: data/mongo_data, owner: "1000:1000" }
+    - { path: data/redis_data, owner: "1000:1000" }
+web: { service: tactical-nginx, port: 4443 }

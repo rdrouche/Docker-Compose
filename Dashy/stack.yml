@@ -1,0 +1,24 @@
+app:
+  name: Dashy
+  description: "Page d'accueil pour vos services, configurée dans un fichier YAML (data/conf.yml)."
+  tags: [page d'accueil, homelab]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  DASHY_TAG:
+    type: text
+    label: "Version de l'image Dashy"
+    label_en: Dashy image tag
+    default: latest
+    group: gen
+  DASHY_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+
+web: { service: dashy, port: 8080 }

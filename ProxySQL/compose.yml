@@ -1,0 +1,38 @@
+services:
+  proxysql:
+    image: proxysql/proxysql:${PROXYSQL_TAG:-latest}
+    container_name: proxysql
+    restart: ${RESTART_POLICY:-unless-stopped}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${PROXYSQL_PORT:-3306}:6033"
+      - "127.0.0.1:${PROXYSQL_ADMIN_PORT:-6032}:6032"   # administration SQL
+    volumes:
+      - ./proxysql.cnf:/etc/proxysql.cnf:ro
+      - ./proxysql_data:/var/lib/proxysql
+    networks:
+      - proxysql
+
+  gui:
+    image: forge.rdr-it.com/registry/sqlproxy-ui:${GUI_TAG:-nightly}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      - proxysql
+    environment:
+      PROXYSQL_HOST: proxysql
+      PROXYSQL_ADMIN_USER: gui
+      PROXYSQL_ADMIN_PASSWORD: ${PROXYSQL_GUI_PASSWORD:?mot de passe requis}
+      GUI_ADMIN_USER: ${GUI_ADMIN_USER:-admin}
+      GUI_ADMIN_PASSWORD: ${GUI_ADMIN_PASSWORD:?mot de passe requis}
+    volumes:
+      - gui-data:/data
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${GUI_PORT:-18080}:8080"
+    networks:
+      - proxysql
+
+volumes:
+  gui-data:
+
+networks:
+  proxysql:
+    external: true

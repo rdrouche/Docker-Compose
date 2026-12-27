@@ -1,0 +1,24 @@
+app:
+  name: Sonatype Nexus 3
+  description: "Gestionnaire de dépôts : Docker, Maven, npm, APT et autres. Mot de passe initial dans nexus-data/admin.password."
+  tags: [dépôt, registre docker]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  NEXUS_TAG:
+    type: text
+    label: "Version de l'image Nexus"
+    label_en: Nexus image tag
+    default: latest
+    group: gen
+  NEXUS_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8081
+    group: net
+
+web: { service: nexus, port: 8081 }

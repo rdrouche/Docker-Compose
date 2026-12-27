@@ -1,0 +1,20 @@
+services:
+  runner:
+    image: code.forgejo.org/forgejo/runner:${RUNNER_TAG:-13}
+    container_name: ${RUNNER_CONTAINER_NAME:-forgejo-runner-1}
+    user: root
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - forgejo-runner
+    command: 'forgejo-runner --config /data/runner-config.yml daemon'
+
+networks:
+  forgejo-runner:
+    driver: bridge
+    name: forgejo-runner
+    enable_ipv6: false

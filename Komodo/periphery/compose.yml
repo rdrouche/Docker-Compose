@@ -1,0 +1,20 @@
+services:
+  periphery:
+    image: ghcr.io/moghtech/komodo-periphery:${KOMODO_TAG:-2.4.0}
+    init: true
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      PERIPHERY_ROOT_DIRECTORY: ${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}
+      PERIPHERY_CORE_ADDRESS: ${PERIPHERY_CORE_ADDRESS:?adresse de Core requise}
+      PERIPHERY_CONNECT_AS: ${PERIPHERY_CONNECT_AS:?nom du serveur requis}
+      PERIPHERY_ONBOARDING_KEY: ${PERIPHERY_ONBOARDING_KEY:-}
+      PERIPHERY_INCLUDE_DISK_MOUNTS: /etc/hostname
+    volumes:
+      - keys:/config/keys
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc:/proc
+      - ${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}:${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}
+
+volumes:
+  keys:

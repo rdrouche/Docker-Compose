@@ -1,0 +1,32 @@
+stack:
+  title: DNS Proxy
+  description: Relais DNS sur le port 53 de l'hôte.
+
+groups:
+  app: { label: Application, label_en: Application }
+
+vars:
+  DNS_UPSTREAM:
+    type: text
+    label: Serveur DNS interrogé
+    label_en: Upstream DNS server
+    description: "Accepte aussi https://… (DoH), tls://… (DoT) et quic://… (DoQ)."
+    description_en: "Also accepts https://… (DoH), tls://… (DoT) and quic://… (DoQ)."
+    default: "1.1.1.1:53"
+    required: true
+    group: app
+  DNS_BOOTSTRAP:
+    type: text
+    label: "Serveur d'amorçage"
+    label_en: Bootstrap server
+    description: Sert à résoudre le nom du serveur DoH ou DoT.
+    description_en: Resolves the name of the DoH or DoT server.
+    default: "8.8.8.8:53"
+    required: true
+    group: app
+
+templates:
+  - { src: config.yaml.tpl, dest: config.yaml, mode: "0644" }
+override:
+  proxy: false
+  envfiles: false

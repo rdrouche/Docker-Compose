@@ -29,6 +29,10 @@ services:
     security_opt:
       - no-new-privileges:true
     pids_limit: 200
+    ports:
+      - ${APP_PORT:-8065}:8065
+      - ${CALLS_PORT:-8443}:${CALLS_PORT:-8443}/udp
+      - ${CALLS_PORT:-8443}:${CALLS_PORT:-8443}/tcp
     read_only: ${MATTERMOST_CONTAINER_READONLY}
     tmpfs:
       - /tmp
@@ -49,7 +53,7 @@ services:
 
       # necessary Mattermost options/variables (see env.example)
       - MM_SQLSETTINGS_DRIVERNAME
-      - MM_SQLSETTINGS_DATASOURCE
+      - MM_SQLSETTINGS_DATASOURCE=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable&connect_timeout=10
 
       # necessary for bleve
       - MM_BLEVESETTINGS_INDEXDIR

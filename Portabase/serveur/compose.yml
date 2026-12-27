@@ -1,0 +1,41 @@
+services:
+  portabase:
+    image: portabase/portabase:${PORTABASE_TAG:-1.39.2}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      DATABASE_URL: postgresql://portabase:${POSTGRES_PASSWORD:?mot de passe requis}@db:5432/portabase?schema=public
+      PROJECT_NAME: ${PROJECT_NAME:-Portabase}
+      PROJECT_URL: ${PROJECT_URL:?adresse publique requise}
+      PROJECT_SECRET: ${PROJECT_SECRET:?secret requis}
+      TRUSTED_DOMAINS: ${PROJECT_URL}
+      TUSD_BEHIND_PROXY: ${TUSD_BEHIND_PROXY:-true}
+      TELEMETRY: "false"
+      AUTH_SIGNUP_ENABLED: ${AUTH_SIGNUP_ENABLED:-false}
+      AUTH_DEFAULT_USER_NAME: ${AUTH_DEFAULT_USER_NAME:-Administrateur}
+      AUTH_DEFAULT_USER: ${AUTH_DEFAULT_USER:?e-mail requis}
+      AUTH_DEFAULT_PASSWORD: ${AUTH_DEFAULT_PASSWORD:?mot de passe requis}
+    volumes:
+      - data:/data
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${PORTABASE_PORT:-8887}:80"
+
+  db:
+    image: postgres:${POSTGRES_TAG:-17-alpine}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_DB: portabase
+      POSTGRES_USER: portabase
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portabase -d portabase"]
+      interval: 10s
+
+volumes:
+  data:
+  postgres:

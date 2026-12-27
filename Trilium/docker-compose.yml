@@ -1,12 +1,12 @@
 services:
   trilium:
-    image: triliumnext/notes:latest
+    image: triliumnext/trilium:${TRILIUM_TAG:-latest}
     restart: unless-stopped
     environment:
       - TRILIUM_DATA_DIR=/home/node/trilium-data
     ports:
-      - 8080:8080
+      - ${TRILIUM_PORT:-8080}:8080
     volumes:
-      - ${TRILIUM_DATA_DIR:-./trilium-data}:./trilium-data
+      - ${TRILIUM_DATA_DIR:-./trilium-data}:/home/node/trilium-data
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro

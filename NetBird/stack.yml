@@ -1,0 +1,111 @@
+app:
+  name: NetBird
+  description: "VPN maillé auto-hébergé, basé sur WireGuard. Le reverse proxy HTTPS doit envoyer l'API, le gRPC et les WebSockets vers le serveur (voir le tutoriel)."
+  tags: [vpn, wireguard, réseau]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  NETBIRD_TAG:
+    type: text
+    label: "Version de l'image NetBird"
+    label_en: NetBird image tag
+    default: "0.86.0"
+    group: gen
+  NETBIRD_DASHBOARD_TAG:
+    type: text
+    label: "Version de l'image NetBird Dashboard"
+    label_en: NetBird Dashboard image tag
+    default: v2.103.1
+    group: gen
+  NETBIRD_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    description: Sans slash final.
+    description_en: Without a trailing slash.
+    required: true
+    placeholder: "https://netbird.domain.tld"
+    pattern: "[^/]$"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  NETBIRD_DASHBOARD_PORT:
+    type: port
+    label: "Port de l'interface web"
+    label_en: Web interface port
+    default: 8080
+    group: net
+  NETBIRD_SERVER_PORT:
+    type: port
+    label: Port du serveur (API et gRPC)
+    label_en: Server port (API and gRPC)
+    default: 8081
+    group: net
+  NETBIRD_STUN_PORT:
+    type: port
+    label: Port STUN (UDP)
+    label_en: STUN port (UDP)
+    description: À ouvrir sur le pare-feu.
+    description_en: Open it on the firewall.
+    default: 3478
+    group: net
+  NETBIRD_DISABLE_GEO:
+    type: select
+    label: Désactiver la géolocalisation
+    label_en: Disable geolocation
+    description: "À mettre sur true si pkgs.netbird.io est bloqué (DNS filtrant, pare-feu) : sinon le serveur redémarre en boucle."
+    description_en: "Set to true if pkgs.netbird.io is blocked (filtering DNS, firewall): otherwise the server keeps restarting."
+    default: "false"
+    options:
+      - "false"
+      - "true"
+    group: net
+  NETBIRD_AUTH_SECRET:
+    type: password
+    label: "Secret d'authentification"
+    label_en: Authentication secret
+    required: true
+    gen: alpha-43
+    group: sec
+  NETBIRD_COOKIE_KEY:
+    type: password
+    label: Clé des sessions
+    label_en: Session key
+    required: true
+    gen: base64-32
+    group: sec
+  NETBIRD_STORE_KEY:
+    type: password
+    label: Clé de chiffrement des données
+    label_en: Data encryption key
+    description: À conserver avec les sauvegardes.
+    description_en: Keep it with your backups.
+    required: true
+    gen: base64-32
+    group: sec
+
+templates:
+  - { src: config.yaml.tpl, dest: config.yaml, mode: "0644" }
+override:
+  envfiles: false
+web: { service: dashboard, port: 80 }

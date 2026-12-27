@@ -1,0 +1,52 @@
+app:
+  name: Zabbix (MariaDB)
+  description: "Supervision de serveurs, réseaux et services, avec MariaDB et un agent local. Première connexion : Admin / zabbix, à changer aussitôt."
+  tags: [supervision, zabbix]
+
+groups:
+  gen: { label: Général, label_en: General }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  ZABBIX_VERSION:
+    type: text
+    label: "Version de l'image Zabbix"
+    label_en: Zabbix image tag
+    default: alpine-7.4-latest
+    group: gen
+  MARIADB_VERSION:
+    type: text
+    label: "Version de l'image MariaDB"
+    label_en: MariaDB image tag
+    default: "11"
+    group: gen
+  ZBX_DB_USER:
+    type: text
+    label: Utilisateur MariaDB
+    label_en: MariaDB user
+    default: zabbix
+    group: db
+  ZBX_DB_PASSWORD:
+    type: password
+    label: Mot de passe MariaDB
+    label_en: MariaDB password
+    required: true
+    gen: alpha-24
+    group: db
+  ZBX_DB_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe root MariaDB
+    label_en: MariaDB root password
+    required: true
+    gen: alpha-24
+    group: db
+
+env_files:
+  common: env_vars/global.env
+templates:
+  - { src: env_vars/.MYSQL_USER.tpl, dest: env_vars/.MYSQL_USER, mode: "0644" }
+  - { src: env_vars/.MYSQL_PASSWORD.tpl, dest: env_vars/.MYSQL_PASSWORD, mode: "0644" }
+  - { src: env_vars/.MYSQL_ROOT_PASSWORD.tpl, dest: env_vars/.MYSQL_ROOT_PASSWORD, mode: "0644" }
+override:
+  envfiles: false
+web: { service: zabbix-web-nginx-mysql, port: 8080 }

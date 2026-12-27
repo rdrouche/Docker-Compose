@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_DB: hycanvas
+      POSTGRES_USER: hycanvas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?mot de passe requis}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hycanvas"]
+      interval: 5s
+      retries: 12
+    volumes:
+      - db:/var/lib/postgresql/data
+
+  app:
+    image: hycanvas/hycanvas:${HYCANVAS_VERSION:-0.4.1}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${HYCANVAS_PORT:-8005}:8005"
+    environment:
+      NODE_ENV: production
+      APP_URL: ${APP_URL:?adresse publique requise}
+      COOKIE_SECURE: "true"
+      DATABASE_URL: postgresql://hycanvas:${POSTGRES_PASSWORD:?mot de passe requis}@db:5432/hycanvas?schema=public
+      JWT_SECRET: ${JWT_SECRET:?secret requis}
+      AI_SECRET: ${AI_SECRET:?secret requis}
+      BRAND_STARTER_KIT: "off"
+      AUTH_PASSWORD_SIGNUP_ENABLED: ${AUTH_PASSWORD_SIGNUP_ENABLED:-true}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_LABEL: ${OIDC_LABEL:-Authentik}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - storage:/app/.data/storage
+
+volumes:
+  db:
+  storage:

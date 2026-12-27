@@ -1,0 +1,138 @@
+stack:
+  title: Core (interface)
+  description: Interface web et base MongoDB. À installer une fois. Le processeur doit gérer AVX pour MongoDB.
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+  sso: { label: Authentification SSO (facultatif), label_en: SSO authentication (optional) }
+
+vars:
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  KOMODO_TAG:
+    type: text
+    label: "Version de l'image Komodo"
+    label_en: Komodo image tag
+    default: "2.4.0"
+    group: gen
+  MONGO_TAG:
+    type: text
+    label: "Version de l'image MongoDB"
+    label_en: MongoDB image tag
+    default: "8"
+    group: gen
+  KOMODO_HOST:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://komodo.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "0.0.0.0"
+    group: net
+  KOMODO_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 9120
+    group: net
+  KOMODO_TITLE:
+    type: text
+    label: Titre affiché
+    label_en: Displayed title
+    default: Komodo
+    group: app
+  KOMODO_INIT_ADMIN_USERNAME:
+    type: text
+    label: Compte administrateur
+    label_en: Administrator account
+    default: admin
+    group: admin
+  KOMODO_INIT_ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe administrateur
+    label_en: Administrator password
+    required: true
+    gen: alpha-24
+    group: admin
+  KOMODO_LOCAL_AUTH:
+    type: bool
+    label: Comptes locaux
+    label_en: Local accounts
+    default: true
+    group: app
+  KOMODO_DISABLE_USER_REGISTRATION:
+    type: bool
+    label: Interdire les inscriptions
+    label_en: Forbid sign-ups
+    default: true
+    group: app
+  KOMODO_JWT_SECRET:
+    type: password
+    label: Secret des sessions
+    label_en: Session secret
+    required: true
+    gen: hex-32
+    group: sec
+  KOMODO_WEBHOOK_SECRET:
+    type: password
+    label: Secret des webhooks
+    label_en: Webhook secret
+    required: true
+    gen: hex-32
+    group: sec
+  KOMODO_DATABASE_USERNAME:
+    type: text
+    label: Utilisateur MongoDB
+    label_en: MongoDB user
+    default: komodo
+    group: db
+  KOMODO_DATABASE_PASSWORD:
+    type: password
+    label: Mot de passe MongoDB
+    label_en: MongoDB password
+    required: true
+    gen: hex-32
+    group: db
+  KOMODO_OIDC_ENABLED:
+    type: bool
+    label: Activer OpenID Connect
+    label_en: Enable OpenID Connect
+    default: false
+    group: sso
+  KOMODO_OIDC_PROVIDER:
+    type: url
+    label: Émetteur OpenID Connect
+    label_en: OpenID Connect issuer
+    default: ""
+    placeholder: "https://auth.domain.tld/application/o/komodo/"
+    group: sso
+  KOMODO_OIDC_CLIENT_ID:
+    type: text
+    label: Client ID
+    label_en: Client ID
+    default: ""
+    group: sso
+  KOMODO_OIDC_CLIENT_SECRET:
+    type: password
+    label: Client secret
+    label_en: Client secret
+    default: ""
+    group: sso
+
+web: { service: core, port: 9120 }

@@ -1,10 +1,10 @@
 services:
   privatebin:
-    image: privatebin/nginx-fpm-alpine
+    image: privatebin/nginx-fpm-alpine:${PRIVATEBIN_TAG:-latest}
     restart: always
     read_only: true
     ports:
-      - "8080:8080"
+      - "${PRIVATEBIN_PORT:-8080}:8080"
     volumes:
       - ./data:/srv/data
       - ./conf.php:/srv/cfg/conf.php:ro

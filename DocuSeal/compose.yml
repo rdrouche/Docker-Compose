@@ -1,0 +1,34 @@
+services:
+  docuseal:
+    image: docuseal/docuseal:${DOCUSEAL_TAG:-3.4.4}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://docuseal:${DB_PASSWORD}@db:5432/docuseal
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?secret requis}
+      HOST: ${DOCUSEAL_DOMAIN:?domaine requis}
+      FORCE_SSL: ${FORCE_SSL:-true}
+      SMTP_ADDRESS: ${SMTP_ADDRESS:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${DOCUSEAL_PORT:-8020}:3000"
+    volumes:
+      - ./donnees:/data
+
+  db:
+    image: postgres:${POSTGRES_TAG:-18-alpine}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_DB: docuseal
+      POSTGRES_USER: docuseal
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?mot de passe requis}
+    volumes:
+      - ./postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docuseal"]
+      interval: 5s

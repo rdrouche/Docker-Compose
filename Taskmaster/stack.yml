@@ -1,0 +1,96 @@
+app:
+  name: Taskmaster
+  description: "Suivi des tâches d'exploitation récurrentes : procédures, preuves et rappels. L'assistant de création du compte administrateur est ouvert au premier venu : le terminer avant de publier l'adresse."
+  tags: [exploitation, tâches, équipe]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TASKMASTER_TAG:
+    type: text
+    label: "Version de l'image Taskmaster"
+    label_en: Taskmaster image tag
+    default: "1.2.3"
+    group: gen
+  POSTGRES_TAG:
+    type: text
+    label: "Version de l'image PostgreSQL"
+    label_en: PostgreSQL image tag
+    default: "18-alpine"
+    group: gen
+  TASKMASTER_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://taches.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  TASKMASTER_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 3000
+    group: net
+  TRUST_PROXY:
+    type: number
+    label: Nombre de reverse proxies devant
+    label_en: Number of reverse proxies in front
+    default: 1
+    min: 0
+    group: net
+  AUTH_SECRET:
+    type: password
+    label: "Secret d'authentification"
+    label_en: Authentication secret
+    required: true
+    gen: hex-32
+    group: sec
+  BOOTSTRAP_SECRET:
+    type: password
+    label: "Secret d'amorçage"
+    label_en: Bootstrap secret
+    description: "Protège l'assistant de premier démarrage dans les versions récentes."
+    description_en: Protects the first-run wizard in recent versions.
+    required: true
+    gen: hex-16
+    group: sec
+  BACKUP_ENCRYPTION_KEY:
+    type: password
+    label: Clé de chiffrement des sauvegardes
+    label_en: Backup encryption key
+    description: À garder hors du serveur.
+    description_en: Keep it outside the server.
+    required: true
+    gen: hex-32
+    group: sec
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: hex-16
+    group: db
+
+web: { service: app, port: 3000 }

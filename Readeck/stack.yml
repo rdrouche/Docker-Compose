@@ -1,0 +1,66 @@
+app:
+  name: Readeck
+  description: "Lecture différée : enregistre le contenu lisible des pages web, avec étiquettes et surlignage."
+  tags: [lecture, favoris]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  READECK_TAG:
+    type: text
+    label: "Version de l'image Readeck"
+    label_en: Readeck image tag
+    default: latest
+    group: gen
+  READECK_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8000
+    group: net
+  READECK_LOG_LEVEL:
+    type: select
+    label: Niveau de journalisation
+    label_en: Log level
+    default: info
+    options:
+      - error
+      - warn
+      - info
+      - debug
+    group: app
+  POSTGRES_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: readeck
+    group: db
+  POSTGRES_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: readeck
+    group: db
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+
+web: { service: app, port: 8000 }

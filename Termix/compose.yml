@@ -1,0 +1,20 @@
+services:
+  termix:
+    image: ghcr.io/termix-ssh/termix:${TERMIX_TAG:-latest}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${TERMIX_PORT:-8050}:8080"
+    volumes:
+      - data:/app/data
+    environment:
+      PORT: "8080"
+      TZ: ${TZ:-Europe/Paris}
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+
+volumes:
+  data:

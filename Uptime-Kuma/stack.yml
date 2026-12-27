@@ -7,19 +7,19 @@ vars:
   UKUMA_VERSION:
     type: text
     default: 2
-    label: Tag de imade Docker
+    label: Tag de l'image Docker
     label_en: Docker image tag
     group: Uptime Kuma
   UKUMA_PORT_EXPOSE:
     type: port
     default: 3001
-    label: Port qui expose le service Uptime Kuma depus l hote Docker
+    label: Port qui expose le service Uptime Kuma depuis l'hôte Docker
     label_en: Port that exposes the Uptime Kuma service from the Docker host
     group: Uptime Kuma
   UK_LOGGIN_DRIVER:
     type: select
     options:
-      - { value: "none",          label: "local" }
+      - { value: "none",          label: "none" }
       - { value: "local",         label: "local" }
       - { value: "json-file",     label: "json-file" }
     default: none

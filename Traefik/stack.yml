@@ -1,0 +1,45 @@
+app:
+  name: Traefik
+  description: "Reverse proxy qui publie automatiquement les conteneurs à partir de leurs labels, avec un certificat fourni. Le tableau de bord (port 8080) est ouvert sans mot de passe : à filtrer."
+  tags: [reverse proxy, docker, tls]
+
+groups:
+  gen: { label: Général, label_en: General }
+  app: { label: Application, label_en: Application }
+
+vars:
+  TRAEFIK_TAG:
+    type: text
+    label: "Version de l'image Traefik"
+    label_en: Traefik image tag
+    default: v3.6
+    group: gen
+  TLS_CERT_FILE:
+    type: text
+    label: Fichier du certificat (dans certs/)
+    label_en: Certificate file (in certs/)
+    default: domaintld.crt
+    group: app
+  TLS_KEY_FILE:
+    type: text
+    label: Fichier de la clé privée (dans certs/)
+    label_en: Private key file (in certs/)
+    default: domaintld.key
+    group: app
+
+templates:
+  - { src: dynamic/tls.yaml.tpl, dest: dynamic/tls.yaml, mode: "0644" }
+networks:
+  proxy:
+    label: Réseau du reverse proxy
+    label_en: Reverse proxy network
+    description: Partagé par toutes les stacks publiées derrière Traefik
+    description_en: Shared by every stack published behind Traefik
+    create: manual
+    name: proxy
+    driver: bridge
+override:
+  proxy: false
+  networks: false
+  envfiles: false
+  note: Traefik est lui-même le reverse proxy

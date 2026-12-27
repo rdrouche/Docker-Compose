@@ -1,0 +1,23 @@
+services:
+  arcane-agent:
+    image: ghcr.io/getarcaneapp/agent:${ARCANE_TAG:-v3}
+    container_name: arcane-agent
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      - ARCANE_AGENT=true
+      - ARCANE_AGENT_TRANSPORT=auto
+      - ARCANE_AGENT_TOKEN=${ARCANE_AGENT_TOKEN:?jeton requis}
+      - TZ=${TZ:-Europe/Paris}
+      - PUID=0
+      - PGID=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${ARCANE_PATH:-/srv/arcane}/data:/app/data
+      - ${ARCANE_PATH:-/srv/arcane}/backups:/backups
+      - ${PROJECTS_PATH:-/containers}:/app/data/projects
+    healthcheck:
+      test: ["CMD", "./arcane-agent", "health", "--timeout", "2s"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s

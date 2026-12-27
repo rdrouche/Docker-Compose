@@ -1,0 +1,110 @@
+app:
+  name: ProxySQL
+  description: "Proxy SQL pour MariaDB et MySQL, avec interface graphique. Les serveurs de base rejoignent le réseau proxysql et ont un compte « monitor »."
+  tags: [base de données, proxy, mariadb]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  PROXYSQL_TAG:
+    type: text
+    label: "Version de l'image ProxySQL"
+    label_en: ProxySQL image tag
+    default: latest
+    group: gen
+  GUI_TAG:
+    type: text
+    label: "Version de l'image sqlproxy-ui"
+    label_en: sqlproxy-ui image tag
+    default: nightly
+    group: gen
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "0.0.0.0"
+    group: net
+  PROXYSQL_PORT:
+    type: port
+    label: Port SQL publié
+    label_en: Published SQL port
+    default: 3306
+    group: net
+  PROXYSQL_ADMIN_PORT:
+    type: port
+    label: "Port d'administration (local)"
+    label_en: Administration port (local)
+    default: 6032
+    group: net
+  GUI_PORT:
+    type: port
+    label: "Port de l'interface graphique"
+    label_en: Web interface port
+    default: 18080
+    group: net
+  GUI_ADMIN_USER:
+    type: text
+    label: "Compte de l'interface"
+    label_en: Interface account
+    default: admin
+    group: admin
+  GUI_ADMIN_PASSWORD:
+    type: password
+    label: "Mot de passe de l'interface"
+    label_en: Interface password
+    required: true
+    gen: alpha-24
+    group: admin
+  PROXYSQL_ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe admin de ProxySQL
+    label_en: ProxySQL admin password
+    required: true
+    gen: alpha-24
+    group: admin
+  PROXYSQL_GUI_PASSWORD:
+    type: password
+    label: "Mot de passe entre l'interface et ProxySQL"
+    label_en: Password between the interface and ProxySQL
+    required: true
+    gen: alpha-24
+    group: sec
+  PROXYSQL_MONITOR_PASSWORD:
+    type: password
+    label: Mot de passe du compte monitor
+    label_en: Password of the monitor account
+    description: "À créer sur chaque serveur : CREATE USER monitor."
+    description_en: "Create it on each server: CREATE USER monitor."
+    required: true
+    gen: alpha-24
+    group: db
+
+templates:
+  - { src: proxysql.cnf.tpl, dest: proxysql.cnf, mode: "0644" }
+networks:
+  proxysql:
+    label: Réseau des bases de données
+    label_en: Database network
+    create: manual
+    name: proxysql
+    driver: bridge
+override:
+  envfiles: false
+web: { service: gui, port: 8080 }

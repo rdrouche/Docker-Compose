@@ -1,12 +1,12 @@
 stack:
-  - title: GLPI Agent
-  - description: ""
+  title: GLPI Agent
+  description: Agent d'inventaire et de découverte réseau, avec l'interface Toolbox.
 
 vars:
   IMAGE_AGENT_TAG:
     type: text 
     default: latest
-    requird: true
+    required: true
   IMAGE_AGENT:
     type: select
     options:
@@ -30,12 +30,6 @@ vars:
     default: true
     label: désactiver la vérification du certificat https lors de l'envoie de l'inventaire vers le serveur GLPI.
     label_en: Disable HTTPS certificate verification when sending the inventory to the GLPI server.
-  GLPI_AGENT_TAG:
-    type: text
-    label: Tag de l'image de l'agent GLPI
-    label_en: GLPI agent image tag
-    required: true
-    default: latest
   GLPI_SERVER_SSL_FINGER_PRINT:
     type: text
     label: Empreinte SSL du serveur
@@ -77,7 +71,7 @@ vars:
     label: Nom d'utilisateur pour l'authentification Toolbox
     label_en: Username for Toolbox authentication
   GLPI_TOOLBOX_AUTH_PASSWORD:
-    type: text 
+    type: password
     default: ""
     label: Mot de passe pour l’authentification Toolbox
     label_en: Password for Toolbox authentication

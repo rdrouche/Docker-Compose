@@ -44,7 +44,7 @@ vars:
       - portal
   PORTAL_ADMIN_EMAIL:
     type: email 
-    required: warm 
+    required: warn 
     placeholder: admin@domain.tld 
     group: portal 
     services:

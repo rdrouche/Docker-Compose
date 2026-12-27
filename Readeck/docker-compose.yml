@@ -17,7 +17,7 @@ services:
       start_period: 80s
 
   app:
-    image: codeberg.org/readeck/readeck:latest
+    image: codeberg.org/readeck/readeck:${READECK_TAG:-latest}
     container_name: readeck
     depends_on:
       db:
@@ -29,7 +29,7 @@ services:
       # The URL of the instance's database.
       READECK_DATABASE_SOURCE: "postgres://${POSTGRES_USER:-readeck}:${POSTGRES_PASSWORD:-readeckisawesome}@readeck-db:5432/${POSTGRES_DB:-readeck}"
       # Defines the application log level. Can be error, warn, info, debug.
-      READECK_LOG_LEVEL: info
+      READECK_LOG_LEVEL: ${READECK_LOG_LEVEL:-info}
       # The IP address on which Readeck listens.
       READECK_SERVER_HOST: "0.0.0.0"
       # The TCP port on which Readeck listens. Update container port above to match (right of colon).

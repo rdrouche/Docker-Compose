@@ -1,0 +1,15 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:${HOMEPAGE_TAG:-latest}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    ports:
+      - ${HOMEPAGE_PORT:-3000}:3000
+    environment:
+      # Obligatoire : nom (et port) utilisés dans le navigateur, séparés par des virgules
+      HOMEPAGE_ALLOWED_HOSTS: ${HOMEPAGE_ALLOWED_HOSTS:?ex. homepage.domain.tld}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+    volumes:
+      - ./config:/app/config
+      # Facultatif : intégration Docker
+      #- /var/run/docker.sock:/var/run/docker.sock:ro

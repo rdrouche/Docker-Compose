@@ -9,6 +9,10 @@ services:
     hostname: ${POSTGRESQL_HOSTNAME:-guacamole_db}
     env_file:
       - env/db.env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-guacamole}
+      POSTGRES_USER: ${POSTGRES_USER:-guacamole}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?mot de passe requis}
     networks:
       - guacamole-net 
     volumes:
@@ -36,7 +40,6 @@ services:
     hostname: guacamole
     restart: ${RESTART_POLICY:-unless-stopped}
     env_file:
-      - env/db.env
       - env/guacamole.env
     networks:
       - guacamole-net
@@ -50,6 +53,9 @@ services:
     environment:
       GUACD_HOSTNAME: ${GUACD_HOSTNAME:-guacd}
       POSTGRESQL_HOSTNAME: ${POSTGRESQL_HOSTNAME:-guacamole_db}
+      POSTGRESQL_DATABASE: ${POSTGRES_DB:-guacamole}
+      POSTGRESQL_USERNAME: ${POSTGRES_USER:-guacamole}
+      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD:?mot de passe requis}
       POSTGRESQL_ENABLED: true
 
 networks:

@@ -1,0 +1,16 @@
+services:
+  agent:
+    image: portabase/agent:${PORTABASE_AGENT_TAG:-1.29.2}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      EDGE_KEY: ${EDGE_KEY:?cle a copier depuis Portabase}
+    volumes:
+      - ./config.json:/config/config.json
+    networks:
+      - bases
+
+networks:
+  bases:
+    name: ${DB_NETWORK:?reseau Docker de la base}
+    external: true

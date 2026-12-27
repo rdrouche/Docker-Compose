@@ -1,0 +1,52 @@
+stack:
+  title: Un seul serveur
+  description: "API S3 et console sur une machine, données dans ./data."
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+
+vars:
+  RUSTFS_TAG:
+    type: text
+    label: "Version de l'image RustFS"
+    label_en: RustFS image tag
+    default: "1.0.7"
+    group: gen
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  RUSTFS_API_PORT:
+    type: port
+    label: "Port de l'API S3"
+    label_en: S3 API port
+    default: 9000
+    group: net
+  RUSTFS_CONSOLE_PORT:
+    type: port
+    label: Port de la console
+    label_en: Console port
+    default: 9001
+    group: net
+  RUSTFS_ACCESS_KEY:
+    type: text
+    label: "Identifiant d'accès"
+    label_en: Access key
+    default: rustadmin
+    required: true
+    group: admin
+  RUSTFS_SECRET_KEY:
+    type: password
+    label: Clé secrète
+    label_en: Secret key
+    required: true
+    gen: hex-24
+    group: admin
+
+web: { service: rustfs, port: 9000 }

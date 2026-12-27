@@ -1,0 +1,55 @@
+stack:
+  title: Logstore
+  description: "Garde et fouille les journaux de Nginx (TimescaleDB). Aucun port publié : joint par le réseau nginx-net, port 8443. Les adresses IP des visiteurs sont conservées."
+
+groups:
+  gen: { label: Général, label_en: General }
+  app: { label: Application, label_en: Application }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  LOGSTORE_TAG:
+    type: text
+    label: "Version de l'image Logstore"
+    label_en: Logstore image tag
+    default: "1.2.1"
+    group: gen
+  LOGSTORE_RETENTION_DAYS:
+    type: number
+    label: "Conservation, en jours"
+    label_en: "Retention, in days"
+    default: 14
+    min: 1
+    group: app
+  LOGSTORE_IP_MODE:
+    type: text
+    label: Enregistrement des adresses IP
+    label_en: IP address storage
+    default: clear
+    group: app
+  LOGSTORE_ADMIN_TOKEN:
+    type: password
+    label: "Jeton d'administration"
+    label_en: Administration token
+    required: true
+    gen: hex-32
+    group: sec
+  LOGSTORE_DB_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: hex-24
+    group: db
+
+networks:
+  nginx-net:
+    label: Réseau de Nginx
+    label_en: Nginx network
+    description: Partagé avec le reverse proxy
+    description_en: Shared with the reverse proxy
+    create: manual
+    name: nginx-net
+    driver: bridge
+web: { service: logstore, port: 8443 }

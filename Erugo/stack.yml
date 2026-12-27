@@ -1,0 +1,24 @@
+app:
+  name: Erugo
+  description: "Partage de fichiers volumineux par lien, alternative auto-hébergée à WeTransfer."
+  tags: [partage de fichiers, transfert]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  ERUGO_TAG:
+    type: text
+    label: "Version de l'image Erugo"
+    label_en: Erugo image tag
+    default: latest
+    group: gen
+  ERUGO_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 9998
+    group: net
+
+web: { service: app, port: 80 }

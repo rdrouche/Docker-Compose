@@ -1,0 +1,107 @@
+app:
+  name: Forgejo
+  description: "Forge Git légère : dépôts, tickets, demandes de fusion, registre de paquets et intégration continue."
+  tags: [git, forge, ci/cd]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: always
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  FORGEJO_TAG:
+    type: text
+    label: "Version de l'image Forgejo"
+    label_en: Forgejo image tag
+    default: "16"
+    group: gen
+  POSTGRESQL_TAG:
+    type: text
+    label: "Version de l'image PostgreSQL"
+    label_en: PostgreSQL image tag
+    default: "16-alpine"
+    group: gen
+  FORGE_SERVER_CONTAINER_NAME:
+    type: text
+    label: Nom du conteneur
+    label_en: Container name
+    default: forgejo
+    group: gen
+  FORGE_SERVER_DOMAIN:
+    type: domain
+    label: Nom de domaine
+    label_en: Domain name
+    required: true
+    placeholder: git.domain.tld
+    group: net
+  FORGE_SERVER_ROOT_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://git.domain.tld"
+    group: net
+  FORGE_SERVER_HTTP_PORT:
+    type: port
+    label: Port web publié
+    label_en: Published web port
+    default: 3000
+    group: net
+  FORGE_SERVER_SSH_PORT:
+    type: port
+    label: Port SSH publié
+    label_en: Published SSH port
+    default: 222
+    group: net
+  FORGE_SERVER_DISABLE_SSH:
+    type: bool
+    label: "Désactiver l'accès SSH"
+    label_en: Disable SSH access
+    default: false
+    group: net
+  FORGE_SERVER_DB_TYPE:
+    type: text
+    label: Moteur de base
+    label_en: Database engine
+    default: postgres
+    group: db
+  FORGE_SERVER_DB_HOST:
+    type: text
+    label: Serveur de base
+    label_en: Database server
+    default: "db:5432"
+    group: db
+  POSTGRES_DB:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    default: forgejo
+    group: db
+  POSTGRES_USER:
+    type: text
+    label: Utilisateur PostgreSQL
+    label_en: PostgreSQL user
+    default: forgejo
+    group: db
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: alpha-24
+    group: db
+
+services:
+  forge-server: { label: Forgejo }
+  db: { label: PostgreSQL }
+web: { service: forge-server, port: 3000 }

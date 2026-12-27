@@ -1,0 +1,131 @@
+app:
+  name: Vaultwarden
+  description: Gestionnaire de mots de passe compatible avec les applications Bitwarden. HTTPS obligatoire.
+  tags: [mots de passe, sécurité, bitwarden]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sec: { label: Secrets, label_en: Secrets }
+  app: { label: Application, label_en: Application }
+  smtp: { label: E-mail (SMTP), label_en: E-mail (SMTP) }
+
+vars:
+  VAULTWARDEN_TAG:
+    type: text
+    label: "Version de l'image Vaultwarden"
+    label_en: Vaultwarden image tag
+    default: latest
+    group: gen
+  DOMAIN:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://vault.domain.tld"
+    group: net
+  VAULTWARDEN_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+  ADMIN_TOKEN:
+    type: password
+    label: Jeton de la page /admin
+    label_en: Token of the /admin page
+    required: true
+    gen: alpha-48
+    group: sec
+  SIGNUPS_ALLOWED:
+    type: bool
+    label: Autoriser les inscriptions
+    label_en: Allow sign-ups
+    description: À désactiver une fois vos comptes créés.
+    description_en: Turn it off once your accounts exist.
+    default: true
+    group: app
+  SIGNUPS_VERIFY:
+    type: bool
+    label: "Vérifier l'e-mail à l'inscription"
+    label_en: Verify the e-mail at sign-up
+    description: Demande un serveur SMTP.
+    description_en: Needs an SMTP server.
+    default: false
+    group: app
+  SIGNUPS_DOMAINS_WHITELIST:
+    type: text
+    label: "Domaines autorisés à s'inscrire"
+    label_en: Domains allowed to sign up
+    default: ""
+    placeholder: domain.tld
+    group: app
+  EMERGENCY_ACCESS_ALLOWED:
+    type: bool
+    label: "Accès d'urgence"
+    label_en: Emergency access
+    default: true
+    group: app
+  WEBSOCKET_ENABLED:
+    type: bool
+    label: Notifications en direct
+    label_en: Live notifications
+    default: true
+    group: app
+  SMTP_ENABLED:
+    type: bool
+    label: "Activer l'envoi d'e-mails"
+    label_en: Enable e-mail delivery
+    default: false
+    group: smtp
+  SMTP_HOST:
+    type: text
+    label: Serveur SMTP
+    label_en: SMTP server
+    default: ""
+    group: smtp
+  SMTP_PORT:
+    type: port
+    label: Port SMTP
+    label_en: SMTP port
+    default: 587
+    group: smtp
+  SMTP_SECURITY:
+    type: select
+    label: Chiffrement
+    label_en: Encryption
+    default: starttls
+    required: true
+    options:
+      - starttls
+      - force_tls
+      - "off"
+    group: smtp
+  SMTP_FROM:
+    type: email
+    label: "Adresse d'expédition"
+    label_en: Sender address
+    default: ""
+    group: smtp
+  SMTP_FROM_NAME:
+    type: text
+    label: "Nom de l'expéditeur"
+    label_en: Sender name
+    default: Vaultwarden
+    group: smtp
+  SMTP_USERNAME:
+    type: text
+    label: Utilisateur SMTP
+    label_en: SMTP user
+    description: "Relais sans authentification : retirer SMTP_USERNAME et SMTP_PASSWORD du .env."
+    description_en: "Relay without authentication: remove SMTP_USERNAME and SMTP_PASSWORD from the .env file."
+    default: ""
+    group: smtp
+  SMTP_PASSWORD:
+    type: password
+    label: Mot de passe SMTP
+    label_en: SMTP password
+    default: ""
+    group: smtp
+
+web: { service: vaultwarden, port: 80 }

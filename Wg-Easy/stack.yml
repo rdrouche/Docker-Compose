@@ -1,0 +1,57 @@
+app:
+  name: wg-easy (WireGuard)
+  description: "VPN WireGuard avec interface web : comptes, QR codes et trafic. L'assistant de premier démarrage crée le compte administrateur."
+  tags: [vpn, wireguard]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  WG_EASY_TAG:
+    type: text
+    label: "Version de l'image wg-easy"
+    label_en: wg-easy image tag
+    default: "15"
+    group: gen
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  WG_EASY_PORT:
+    type: port
+    label: "Port de l'interface web"
+    label_en: Web interface port
+    default: 51821
+    group: net
+  WG_PORT:
+    type: port
+    label: Port WireGuard (UDP)
+    label_en: WireGuard port (UDP)
+    description: "À ouvrir sur le pare-feu. S'il change, l'indiquer aussi dans l'interface."
+    description_en: "Open it on the firewall. If you change it, also set it in the web interface."
+    default: 51820
+    group: net
+  DISABLE_IPV6:
+    type: bool
+    label: "Désactiver l'IPv6"
+    label_en: Disable IPv6
+    default: true
+    group: app
+
+web: { service: wg-easy, port: 51821 }

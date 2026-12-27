@@ -1,0 +1,18 @@
+app:
+  name: ELK (Elasticsearch, Logstash, Kibana)
+  description: "Centralisation et recherche de journaux. Version 7.17 : à réserver à une reprise d'existant, la branche 7 n'est plus maintenue."
+  tags: [journaux, elasticsearch, kibana, logstash]
+stacks:
+  elk-without-logstash: Elasticsearch et Kibana
+  logstash: Logstash
+
+groups:
+  gen: { label: Général, label_en: General }
+
+vars:
+  VERSION:
+    type: text
+    label: "Version de l'image Elastic"
+    label_en: Elastic image tag
+    default: "7.17.0"
+    group: gen

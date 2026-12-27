@@ -1,0 +1,49 @@
+app:
+  name: Caddy
+  description: Reverse proxy et serveur web avec certificats HTTPS automatiques. Les applications rejoignent le réseau « web » et se déclarent dans conf/Caddyfile.
+  tags: [reverse proxy, https, let's encrypt]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  CADDY_TAG:
+    type: text
+    label: "Version de l'image Caddy"
+    label_en: Caddy image tag
+    default: "2.11"
+    group: gen
+  CADDY_DOMAIN:
+    type: domain
+    label: Premier site
+    label_en: First website
+    description: "Doit déjà pointer vers ce serveur, ports 80 et 443 ouverts."
+    description_en: "Must already point to this server, with ports 80 and 443 open."
+    required: true
+    placeholder: www.domain.tld
+    group: net
+  CADDY_EMAIL:
+    type: email
+    label: "E-mail pour l'autorité de certification"
+    label_en: E-mail for the certificate authority
+    required: true
+    placeholder: "admin@domain.tld"
+    group: net
+
+templates:
+  - { src: conf/Caddyfile.tpl, dest: conf/Caddyfile, mode: "0644" }
+override:
+  proxy: false
+  envfiles: false
+  note: Caddy est lui-même le reverse proxy

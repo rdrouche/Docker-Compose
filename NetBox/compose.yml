@@ -1,0 +1,84 @@
+services:
+  netbox:
+    image: netboxcommunity/netbox:${NETBOX_TAG:-v4.7}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    user: "netbox:root"
+    environment: &env
+      ALLOWED_HOSTS: ${NETBOX_DOMAIN:?domaine requis} localhost
+      CSRF_TRUSTED_ORIGINS: https://${NETBOX_DOMAIN}
+      SECRET_KEY: ${SECRET_KEY:?secret requis}
+      API_TOKEN_PEPPER_1: ${API_TOKEN_PEPPER_1:?secret requis}
+      TIME_ZONE: ${TZ:-Europe/Paris}
+      DB_HOST: postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: ${DB_PASSWORD:?mot de passe requis}
+      REDIS_HOST: valkey
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?mot de passe requis}
+      REDIS_DATABASE: 0
+      REDIS_CACHE_HOST: valkey
+      REDIS_CACHE_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_CACHE_DATABASE: 1
+      SKIP_SUPERUSER: "false"
+      SUPERUSER_NAME: ${SUPERUSER_NAME:-admin}
+      SUPERUSER_EMAIL: ${SUPERUSER_EMAIL:?e-mail requis}
+      SUPERUSER_PASSWORD: ${SUPERUSER_PASSWORD:?mot de passe requis}
+    volumes:
+      - media:/opt/netbox/netbox/media
+      - reports:/opt/netbox/netbox/reports
+      - scripts:/opt/netbox/netbox/scripts
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/opt/netbox/health.sh"]
+      start_period: 600s
+      interval: 15s
+      timeout: 5s
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${NETBOX_PORT:-8000}:8080"
+
+  netbox-worker:
+    image: netboxcommunity/netbox:${NETBOX_TAG:-v4.7}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    user: "netbox:root"
+    environment: *env
+    volumes:
+      - media:/opt/netbox/netbox/media
+      - reports:/opt/netbox/netbox/reports
+      - scripts:/opt/netbox/netbox/scripts
+    depends_on:
+      netbox: { condition: service_healthy }
+    command: ["/opt/netbox/venv/bin/python", "/opt/netbox/netbox/manage.py", "rqworker"]
+
+  postgres:
+    image: postgres:${POSTGRES_TAG:-18-alpine}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netbox -d netbox"]
+      interval: 10s
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: ["sh", "-c", "exec valkey-server --appendonly yes --requirepass $$REDIS_PASSWORD"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - valkey:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli -a $$REDIS_PASSWORD ping | grep -q PONG"]
+      interval: 10s
+
+volumes:
+  media:
+  reports:
+  scripts:
+  postgres:
+  valkey:

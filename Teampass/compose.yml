@@ -1,0 +1,47 @@
+services:
+  teampass:
+    image: teampass/teampass:${TEAMPASS_TAG:-3.2.5.1}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: teampass
+      DB_USER: teampass
+      DB_PASSWORD: ${DB_PASSWORD:?mot de passe requis}
+      DB_PREFIX: teampass_
+      TEAMPASS_URL: ${TEAMPASS_URL:?adresse publique requise}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${TEAMPASS_PORT:-8080}:80"
+    volumes:
+      - cle:/var/www/html/secrets
+      - config:/var/www/html/storage/config
+      - fichiers:/var/www/html/storage/files
+      - pieces:/var/www/html/storage/upload
+      - sk:/var/www/html/storage/sk
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:${MARIADB_TAG:-11.8}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?mot de passe requis}
+      MARIADB_DATABASE: teampass
+      MARIADB_USER: teampass
+      MARIADB_PASSWORD: ${DB_PASSWORD:?mot de passe requis}
+    volumes:
+      - base:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 6
+      start_period: 30s
+
+volumes:
+  base:
+  cle:
+  config:
+  fichiers:
+  pieces:
+  sk:

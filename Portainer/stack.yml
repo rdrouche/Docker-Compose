@@ -1,0 +1,24 @@
+app:
+  name: Portainer CE
+  description: "Gestion de conteneurs, images, réseaux et stacks Docker dans le navigateur. Créer le compte admin dans les 5 minutes après le démarrage."
+  tags: [docker, administration]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  PORTAINER_TAG:
+    type: text
+    label: "Version de l'image Portainer"
+    label_en: Portainer image tag
+    default: latest
+    group: gen
+  PORTAINER_PORT:
+    type: port
+    label: Port HTTPS publié
+    label_en: Published HTTPS port
+    default: 9443
+    group: net
+
+web: { service: portainer, port: 9000 }

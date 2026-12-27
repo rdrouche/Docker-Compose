@@ -1,0 +1,23 @@
+app:
+  name: NGX Ops
+  description: "Console centrale (hub) pour superviser plusieurs instances NGX Ops, et logstore pour garder et fouiller leurs journaux."
+  tags: [nginx, supervision, journaux]
+stacks:
+  hub-pg: Hub avec PostgreSQL
+  hub: Hub avec SQLite
+  logstore: Logstore
+
+groups:
+  gen: { label: Général, label_en: General }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen

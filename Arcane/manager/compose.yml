@@ -1,0 +1,19 @@
+services:
+  arcane:
+    image: ghcr.io/getarcaneapp/manager:${ARCANE_TAG:-v3}
+    container_name: arcane
+    restart: ${RESTART_POLICY:-unless-stopped}
+    cgroup: host
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${ARCANE_PORT:-3552}:3552"
+    environment:
+      - ARCANE_ENCRYPTION_KEY=${ARCANE_ENCRYPTION_KEY:?cle requise}
+      - ARCANE_APP_URL=${ARCANE_APP_URL:?adresse requise}
+      - TZ=${TZ:-Europe/Paris}
+      - PUID=0
+      - PGID=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${ARCANE_PATH:-/srv/arcane}/data:/app/data
+      - ${ARCANE_PATH:-/srv/arcane}/backups:/backups
+      - ${PROJECTS_PATH:-/containers}:/app/data/projects

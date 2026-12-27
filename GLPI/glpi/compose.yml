@@ -1,6 +1,6 @@
 services:
   glpi-web:
-    image: ${REGISTRY_IMG_GLPI:-rdrit/glpi}:{GLPI_WEB_IMAGE_TAG:-latest}
+    image: ${REGISTRY_IMG_GLPI:-rdrit/glpi}:${GLPI_WEB_IMAGE_TAG:-latest}
     restart: ${RESTART_POLICY:-always}
     networks:
       - glpi-net
@@ -17,7 +17,7 @@ services:
         condition: service_healthy
 
   glpi-cron:
-    image: ${REGISTRY_IMG_GLPI:-rdrit/glpi}:{GLPI_WEB_IMAGE_TAG:-latest}
+    image: ${REGISTRY_IMG_GLPI:-rdrit/glpi}:${GLPI_WEB_IMAGE_TAG:-latest}
     restart: ${RESTART_POLICY:-always}
     networks:
       - glpi-net
@@ -60,7 +60,7 @@ services:
       - MYSQL_DATABASE=${GLPI_DB_NAME}
       - MYSQL_USER=${GLPI_DB_USER}
       - MYSQL_PASSWORD=${GLPI_DB_PASSWORD}
-      - MARIADB_AUTO_UPGRADE={$MARIADB_AUTO_UPGRADE:-1}
+      - MARIADB_AUTO_UPGRADE=${MARIADB_AUTO_UPGRADE:-1}
       - TZ=${GLPI_TIMEZONE}
     healthcheck:
       test: [ "CMD", "healthcheck.sh", "--su-mysql", "--connect", "--innodb_initialized" ]

@@ -1,0 +1,21 @@
+server:
+  publicUrl: https://fichiers.domain.tld
+mysql:
+  url: 'mysql://root:CHANGE_ME@mariadb:3306/sync_in'
+auth:
+  provider: mysql
+  encryptionKey: CHANGE_ME
+  token:
+    access:
+      secret: CHANGE_ME
+    refresh:
+      secret: CHANGE_ME
+applications:
+  files:
+    dataPath: /app/data
+    contentIndexing:
+      ocr:
+        languages: [fra, eng]
+    editors:
+      collabora:
+        enabled: true

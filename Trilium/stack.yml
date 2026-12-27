@@ -1,0 +1,31 @@
+app:
+  name: Trilium Notes
+  description: "Base de connaissances personnelle : notes en arborescence, liens, chiffrement et synchronisation."
+  tags: [notes, documentation]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  store: { label: Emplacements des données, label_en: Data locations }
+
+vars:
+  TRILIUM_TAG:
+    type: text
+    label: "Version de l'image Trilium"
+    label_en: Trilium image tag
+    default: latest
+    group: gen
+  TRILIUM_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+  TRILIUM_DATA_DIR:
+    type: path
+    label: "Dossier des données sur l'hôte"
+    label_en: Data folder on the host
+    default: ./trilium-data
+    group: store
+
+web: { service: trilium, port: 8080 }

@@ -1,0 +1,64 @@
+app:
+  name: Loki et Alloy
+  description: "Centralise les journaux des conteneurs et du serveur, à consulter dans Grafana (source de données Loki, adresse http://loki:3100)."
+  tags: [journaux, grafana, supervision]
+
+groups:
+  gen: { label: Général, label_en: General }
+  app: { label: Application, label_en: Application }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  LOKI_TAG:
+    type: text
+    label: "Version de l'image Loki"
+    label_en: Loki image tag
+    default: "3.7.11"
+    group: gen
+  ALLOY_TAG:
+    type: text
+    label: "Version de l'image Alloy"
+    label_en: Alloy image tag
+    default: v1.23.0
+    group: gen
+  SERVER_NAME:
+    type: text
+    label: Nom de ce serveur dans les journaux
+    label_en: Name of this server in the logs
+    default: srv-docker-01
+    group: app
+  LOKI_RETENTION:
+    type: text
+    label: Durée de conservation
+    label_en: Retention time
+    default: "30d"
+    group: app
+  SUPERVISION_NETWORK:
+    type: text
+    label: Réseau Docker de Grafana
+    label_en: Docker network of Grafana
+    default: supervision
+    group: net
+
+templates:
+  - { src: loki/loki.yml.tpl, dest: loki/loki.yml, mode: "0644" }
+networks:
+  supervision:
+    label: Réseau de Grafana
+    label_en: Grafana network
+    create: existing
+    created_by: la stack Prometheus et Grafana
+    name: supervision
+override:
+  proxy: false
+  envfiles: false

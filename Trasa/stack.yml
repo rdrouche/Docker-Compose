@@ -1,0 +1,19 @@
+app:
+  name: TRASA
+  description: "Passerelle d'accès (Zero Trust) pour RDP, SSH et le web. Projet abandonné par son éditeur : à réserver aux essais."
+  tags: [accès distant, zero trust]
+
+groups:
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  TRASA_LISTENADDR:
+    type: text
+    label: Adresse ou nom du serveur
+    label_en: Server address or name
+    required: true
+    placeholder: trasa.domain.tld
+    group: net
+
+override:
+  proxy: false

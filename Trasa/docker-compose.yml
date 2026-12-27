@@ -38,7 +38,7 @@ services:
       - 443:443
       - 8022:8022
     environment:
-      - TRASA.LISTENADDR=IP_SERVER
+      - TRASA.LISTENADDR=${TRASA_LISTENADDR:-IP_SERVER}
       - TRASA.AUTOCERT=false
       - DATABASE.SERVER=db
       - REDIS.SERVER=redis:6379

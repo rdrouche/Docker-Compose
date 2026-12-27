@@ -1,0 +1,70 @@
+app:
+  name: Teampass
+  description: "Coffre de mots de passe pour l'équipe : dossiers, rôles et droits. L'installation se termine dans le navigateur, avec le mot de passe de la base écrit dans le .env."
+  tags: [mots de passe, sécurité, équipe]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TEAMPASS_TAG:
+    type: text
+    label: "Version de l'image Teampass"
+    label_en: Teampass image tag
+    default: "3.2.5.1"
+    group: gen
+  MARIADB_TAG:
+    type: text
+    label: "Version de l'image MariaDB"
+    label_en: MariaDB image tag
+    default: "11.8"
+    group: gen
+  TEAMPASS_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://teampass.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  TEAMPASS_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+  DB_PASSWORD:
+    type: password
+    label: Mot de passe MariaDB
+    label_en: MariaDB password
+    required: true
+    gen: hex-16
+    group: db
+  DB_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe root MariaDB
+    label_en: MariaDB root password
+    required: true
+    gen: hex-16
+    group: db
+
+web: { service: teampass, port: 80 }

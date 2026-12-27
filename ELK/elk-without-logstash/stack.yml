@@ -1,0 +1,39 @@
+stack:
+  title: Elasticsearch et Kibana
+  description: "Deux nœuds Elasticsearch et Kibana en HTTPS. Avant le premier démarrage : sysctl vm.max_map_count=262144, puis docker compose -f create-certs.yml run --rm create_certs."
+
+groups:
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  store: { label: Emplacements des données, label_en: Data locations }
+  gen: { label: Général, label_en: General }
+
+vars:
+  ELASTIC_PWD:
+    type: password
+    label: Mot de passe du compte elastic
+    label_en: Password of the elastic account
+    required: true
+    gen: alpha-24
+    group: admin
+  CERTS_DIR:
+    type: path
+    label: Dossier des certificats dans le conteneur
+    label_en: Certificate folder in the container
+    default: /usr/share/elasticsearch/config/certificates
+    group: store
+  COMPOSE_PROJECT_NAME:
+    type: text
+    label: Nom du projet Compose
+    label_en: Compose project name
+    description: "Ne pas changer : partage le volume des certificats avec create-certs.yml."
+    description_en: "Do not change: shares the certificate volume with create-certs.yml."
+    default: es
+    group: gen
+
+files:
+  dirs:
+    - { path: data/es01, owner: "1000:0" }
+    - { path: data/es02, owner: "1000:0" }
+override:
+  envfiles: false
+web: { service: kib01, port: 5601 }

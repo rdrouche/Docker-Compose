@@ -20,7 +20,7 @@ services:
     volumes:
       - ${VOLUME_PATH}grist:/persist
     ports:
-      - "8484:8484"
+      - "${GRIST_PORT:-8484}:8484"
     depends_on:
       - grist-db
       - grist-redis
@@ -28,7 +28,7 @@ services:
       - "locator.service_id=Grist"
       - "locator.description="
       - "locator.url.0.label=Interface"
-      - "locafor.url.href=${GRIST_URL}"
+      - "locator.url.0.href=${GRIST_URL}"
 
   grist-db:
     image: postgres:17-alpine
