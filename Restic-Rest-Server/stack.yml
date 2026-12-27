@@ -1,0 +1,51 @@
+app:
+  name: Restic REST Server
+  description: "Serveur de dépôt pour les sauvegardes Restic. Un compte par machine : docker compose exec rest-server create_user NOM."
+  tags: [sauvegarde, restic]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  REST_SERVER_TAG:
+    type: text
+    label: "Version de l'image rest-server"
+    label_en: rest-server image tag
+    default: "0.15.0"
+    group: gen
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  REST_SERVER_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8000
+    group: net
+  REST_SERVER_OPTIONS:
+    type: text
+    label: Options
+    label_en: Options
+    description: "Ajout seul : une machine compromise ne peut pas effacer ses sauvegardes."
+    description_en: "Append-only: a compromised machine cannot delete its backups."
+    default: "--append-only --private-repos"
+    group: app
+
+web: { service: rest-server, port: 8000 }

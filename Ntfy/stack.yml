@@ -1,0 +1,86 @@
+app:
+  name: ntfy
+  description: "Notifications sur téléphone et ordinateur, envoyées d'une simple requête HTTP. Créer le premier compte : docker compose exec ntfy ntfy user add --role=admin NOM."
+  tags: [notifications, alertes]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  NTFY_TAG:
+    type: text
+    label: "Version de l'image ntfy"
+    label_en: ntfy image tag
+    default: v2.39.0
+    group: gen
+  NTFY_BASE_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://ntfy.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  NTFY_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 2586
+    group: net
+  NTFY_BEHIND_PROXY:
+    type: bool
+    label: Derrière un reverse proxy
+    label_en: Behind a reverse proxy
+    default: true
+    group: net
+  NTFY_AUTH_DEFAULT_ACCESS:
+    type: select
+    label: Accès sans compte
+    label_en: Access without an account
+    default: deny-all
+    required: true
+    options:
+      - { value: deny-all, label: Aucun, label_en: None }
+      - { value: read-only, label: Lecture seule, label_en: Read-only }
+      - { value: write-only, label: Envoi seulement, label_en: Write-only }
+      - { value: read-write, label: Lecture et envoi, label_en: Read and write }
+    group: app
+  NTFY_REQUIRE_LOGIN:
+    type: bool
+    label: Connexion obligatoire dans la page web
+    label_en: Sign-in required in the web app
+    default: true
+    group: app
+  NTFY_CACHE_DURATION:
+    type: text
+    label: Conservation des messages
+    label_en: Message retention
+    default: "72h"
+    group: app
+
+web: { service: ntfy, port: 80 }

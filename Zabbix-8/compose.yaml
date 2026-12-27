@@ -1,0 +1,55 @@
+x-base: &base
+  POSTGRES_USER: zabbix
+  POSTGRES_PASSWORD: ${BDD_MDP:?mot de passe requis}
+  POSTGRES_DB: zabbix
+
+services:
+  bdd:
+    image: timescale/timescaledb:${TIMESCALE_TAG:-2.29.3-pg18}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment: *base
+    volumes:
+      - bdd:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U zabbix"]
+      interval: 10s
+      retries: 30
+
+  serveur:
+    image: zabbix/zabbix-server-pgsql:${ZABBIX_TAG:-alpine-8.0-latest}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    init: true
+    environment:
+      <<: *base
+      DB_SERVER_HOST: bdd
+      ENABLE_TIMESCALEDB: "true"
+      TZ: ${TZ:-Europe/Paris}
+    ports:
+      - "${ZABBIX_SERVER_PORT:-10051}:10051"
+    depends_on:
+      bdd:
+        condition: service_healthy
+
+  web:
+    image: zabbix/zabbix-web-nginx-pgsql:${ZABBIX_TAG:-alpine-8.0-latest}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      <<: *base
+      DB_SERVER_HOST: bdd
+      ZBX_SERVER_HOST: serveur
+      ZBX_SERVER_NAME: ${ZABBIX_NAME:-Supervision}
+      PHP_TZ: ${TZ:-Europe/Paris}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${ZABBIX_WEB_PORT:-8080}:8080"
+    depends_on:
+      - serveur
+
+  agent:
+    image: zabbix/zabbix-agent2:${ZABBIX_TAG:-alpine-8.0-latest}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      ZBX_HOSTNAME: Zabbix server
+      ZBX_SERVER_HOST: serveur
+
+volumes:
+  bdd:

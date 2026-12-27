@@ -1,0 +1,117 @@
+app:
+  name: Sync-in
+  description: "Partage et synchronisation de fichiers avec édition en ligne (Collabora). Après l'installation : chown 8888 environment.yaml et chmod 400, car il contient les secrets."
+  tags: [partage de fichiers, collaboration, bureautique]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  SYNCIN_TAG:
+    type: text
+    label: "Version de l'image Sync-in"
+    label_en: Sync-in image tag
+    default: "2.7.1"
+    group: gen
+  COLLABORA_TAG:
+    type: text
+    label: "Version de l'image Collabora"
+    label_en: Collabora image tag
+    default: latest
+    group: gen
+  MARIADB_TAG:
+    type: text
+    label: "Version de l'image MariaDB"
+    label_en: MariaDB image tag
+    default: "11"
+    group: gen
+  SYNCIN_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://fichiers.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  SYNCIN_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+  COLLABORA_PORT:
+    type: port
+    label: Port de Collabora
+    label_en: Collabora port
+    description: "Le reverse proxy y envoie /browser, /hosting et /cool."
+    description_en: "The reverse proxy sends /browser, /hosting and /cool there."
+    default: 9980
+    group: net
+  ADMIN_LOGIN:
+    type: text
+    label: Compte administrateur
+    label_en: Administrator account
+    default: admin
+    group: admin
+  ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe administrateur
+    label_en: Administrator password
+    required: true
+    gen: alpha-24
+    group: admin
+  ENCRYPTION_KEY:
+    type: password
+    label: Clé de chiffrement
+    label_en: Encryption key
+    required: true
+    gen: hex-32
+    group: sec
+  ACCESS_SECRET:
+    type: password
+    label: "Secret des jetons d'accès"
+    label_en: Access token secret
+    required: true
+    gen: hex-32
+    group: sec
+  REFRESH_SECRET:
+    type: password
+    label: Secret des jetons de renouvellement
+    label_en: Refresh token secret
+    required: true
+    gen: hex-32
+    group: sec
+  MARIADB_ROOT_PASSWORD:
+    type: password
+    label: Mot de passe root MariaDB
+    label_en: MariaDB root password
+    required: true
+    gen: hex-16
+    group: db
+
+templates:
+  - { src: environment.yaml.tpl, dest: environment.yaml, mode: "0644" }
+override:
+  envfiles: false
+web: { service: sync-in, port: 8080 }

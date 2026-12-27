@@ -1,0 +1,34 @@
+services:
+  loki:
+    image: grafana/loki:${LOKI_TAG:-3.7.11}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./loki:/etc/loki:ro
+      - loki:/loki
+    networks: [supervision]
+
+  alloy:
+    image: grafana/alloy:${ALLOY_TAG:-v1.23.0}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    hostname: ${SERVER_NAME:-srv-docker-01}
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy:/etc/alloy:ro
+      - alloy:/var/lib/alloy/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+    networks: [supervision]
+
+networks:
+  supervision:
+    name: ${SUPERVISION_NETWORK:-supervision}
+    external: true
+
+volumes:
+  loki:
+  alloy:

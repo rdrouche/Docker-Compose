@@ -1,0 +1,21 @@
+services:
+  unbound:
+    image: alpinelinux/unbound:${UNBOUND_TAG:-latest}
+    container_name: unbound
+    restart: ${RESTART_POLICY:-unless-stopped}
+
+    ports:
+      - "${UNBOUND_IP:?adresse du serveur requise}:${UNBOUND_PORT:-53}:53/udp"
+      - "${UNBOUND_IP:?adresse du serveur requise}:${UNBOUND_PORT:-53}:53/tcp"
+
+    volumes:
+      - ./config:/etc/unbound
+
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

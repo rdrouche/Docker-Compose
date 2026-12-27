@@ -1,0 +1,6 @@
+server:
+  public_base_url: https://hub.domain.tld
+security:
+  mfa_policy: required
+  # autorise le hub à interroger des adresses privées
+  allow_private_networks: true

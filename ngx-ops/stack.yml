@@ -1,9 +1,11 @@
 app:
-  name: NGX Ops Hub
-  description: "Console centrale pour superviser plusieurs instances NGX Ops : alertes, inventaire, trafic et sauvegardes."
-  tags: [nginx, supervision]
+  name: NGX Ops
+  description: "Console centrale (hub) pour superviser plusieurs instances NGX Ops, et logstore pour garder et fouiller leurs journaux."
+  tags: [nginx, supervision, journaux]
 stacks:
   hub-pg: Hub avec PostgreSQL
+  hub: Hub avec SQLite
+  logstore: Logstore
 
 groups:
   gen: { label: Général, label_en: General }

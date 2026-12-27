@@ -1,0 +1,110 @@
+app:
+  name: Traefik et Traefik Manager
+  description: Reverse proxy Traefik avec une interface web pour publier des applications sans écrire de fichier. Le mot de passe initial est dans les journaux de traefik-manager.
+  tags: [reverse proxy, traefik, docker]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  sso: { label: Authentification SSO (facultatif), label_en: SSO authentication (optional) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TRAEFIK_TAG:
+    type: text
+    label: "Version de l'image Traefik"
+    label_en: Traefik image tag
+    default: v3.7
+    group: gen
+  TRAEFIK_MANAGER_TAG:
+    type: text
+    label: "Version de l'image Traefik Manager"
+    label_en: Traefik Manager image tag
+    default: "1.17.1"
+    group: gen
+  MANAGER_DOMAIN:
+    type: domain
+    label: "Domaine de l'interface"
+    label_en: Interface domain
+    required: true
+    placeholder: traefik.domain.tld
+    group: net
+  DOMAINS:
+    type: text
+    label: Domaines proposés
+    label_en: Offered domains
+    description: Séparés par des virgules.
+    description_en: Separated by commas.
+    required: true
+    placeholder: domain.tld
+    group: net
+  CERT_RESOLVER:
+    type: text
+    label: Résolveur de certificats
+    label_en: Certificate resolver
+    description: "none : Traefik sert son certificat provisoire ou ceux du dossier dynamique."
+    description_en: "none: Traefik serves its default certificate or those of the dynamic folder."
+    default: none
+    group: net
+  OIDC_ENABLED:
+    type: bool
+    label: Activer OpenID Connect
+    label_en: Enable OpenID Connect
+    default: false
+    group: sso
+  OIDC_PROVIDER_URL:
+    type: url
+    label: Émetteur OpenID Connect
+    label_en: OpenID Connect issuer
+    default: ""
+    placeholder: "https://auth.domain.tld/application/o/traefik-manager/"
+    group: sso
+  OIDC_CLIENT_ID:
+    type: text
+    label: Client ID
+    label_en: Client ID
+    default: ""
+    group: sso
+  OIDC_CLIENT_SECRET:
+    type: password
+    label: Client secret
+    label_en: Client secret
+    default: ""
+    group: sso
+  OIDC_DISPLAY_NAME:
+    type: text
+    label: Nom affiché sur le bouton
+    label_en: Name shown on the button
+    default: Authentik
+    group: sso
+  OIDC_ALLOWED_GROUPS:
+    type: text
+    label: Groupes autorisés
+    label_en: Allowed groups
+    default: ""
+    group: sso
+
+networks:
+  proxy:
+    label: Réseau du reverse proxy
+    label_en: Reverse proxy network
+    create: manual
+    name: proxy
+    driver: bridge
+files:
+  dirs:
+    - tm/config
+    - tm/sauvegardes
+override:
+  proxy: false
+  networks: false
+  note: Traefik est lui-même le reverse proxy

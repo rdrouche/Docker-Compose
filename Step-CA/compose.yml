@@ -1,0 +1,18 @@
+services:
+  step-ca:
+    image: smallstep/step-ca:${STEP_CA_TAG:-latest}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    container_name: step-ca
+    user: 1000:1000
+    ports:
+      - ${STEP_CA_PORT:-9000}:9000
+    environment:
+      - DOCKER_STEPCA_INIT_NAME=${STEP_CA_NAME:-ACME-Internal-CA}
+      - DOCKER_STEPCA_INIT_DNS_NAMES=${STEP_CA_DOMAIN:?domaine requis},localhost,127.0.0.1
+      - DOCKER_STEPCA_INIT_REMOTE_MANAGEMENT=true
+      - DOCKER_STEPCA_INIT_ACME=true
+      - DOCKER_STEPCA_INIT_PASSWORD=${STEP_CA_PASSWORD:?mot de passe requis}
+      - SSL_CERT_FILE=/home/step/certs/root_ca.crt
+    volumes:
+      - ./data:/home/step
+      - /etc/ssl/certs:/etc/ssl/certs:ro

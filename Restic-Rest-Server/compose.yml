@@ -1,0 +1,10 @@
+services:
+  rest-server:
+    image: restic/rest-server:${REST_SERVER_TAG:-0.15.0}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      OPTIONS: ${REST_SERVER_OPTIONS:---append-only --private-repos}
+    volumes:
+      - ./donnees:/data
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${REST_SERVER_PORT:-8000}:8000"

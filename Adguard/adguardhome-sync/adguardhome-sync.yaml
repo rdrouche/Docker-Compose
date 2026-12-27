@@ -1,0 +1,23 @@
+cron: "*/10 * * * *"
+runOnStart: true
+continueOnError: false
+
+origin:
+  url: http://192.168.10.2
+  username: "admin"
+  password: "CHANGE_ME"
+
+replicas:
+  - url: http://192.168.10.3
+    username: "admin"
+    password: "CHANGE_ME"
+
+api:
+  port: 8080
+  username: admin
+  password: "CHANGE_ME"
+
+features:
+  dhcp:
+    serverConfig: false
+    staticLeases: false

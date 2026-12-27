@@ -1,0 +1,22 @@
+app:
+  name: Portabase
+  description: "Sauvegarde et restauration de bases de données depuis une interface web, avec un agent par serveur."
+  tags: [sauvegarde, base de données]
+stacks:
+  serveur: Tableau de bord
+  agent: Agent
+
+groups:
+  gen: { label: Général, label_en: General }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen

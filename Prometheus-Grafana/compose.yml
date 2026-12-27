@@ -1,0 +1,83 @@
+services:
+  prometheus:
+    image: prom/prometheus:${PROMETHEUS_TAG:-v3.17.0}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-30d}
+      - --storage.tsdb.retention.size=${PROMETHEUS_MAX_SIZE:-10GB}
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    networks: [supervision]
+
+  alertmanager:
+    image: prom/alertmanager:${ALERTMANAGER_TAG:-v0.35.1}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+      - alertmanager:/alertmanager
+    networks: [supervision]
+
+  node-exporter:
+    image: prom/node-exporter:${NODE_EXPORTER_TAG:-v1.13.1}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    pid: host
+    network_mode: host
+    command:
+      - --path.rootfs=/host
+      # adresse du pont Docker : joignable par Prometheus, pas depuis le réseau
+      - --web.listen-address=172.17.0.1:9100
+    volumes:
+      - /:/host:ro,rslave
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:${CADVISOR_TAG:-0.61.1}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    privileged: true
+    command:
+      - --docker_only=true
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service
+      - --housekeeping_interval=30s
+    volumes:
+      - /:/rootfs:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
+    networks: [supervision]
+
+  blackbox:
+    image: prom/blackbox-exporter:${BLACKBOX_TAG:-v0.30.0}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: ["--config.file=/etc/blackbox_exporter/blackbox.yml"]
+    volumes:
+      - ./blackbox:/etc/blackbox_exporter:ro
+    networks: [supervision]
+
+  grafana:
+    image: grafana/grafana:${GRAFANA_TAG:-13.4.1}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      GF_SERVER_ROOT_URL: ${GRAFANA_URL:?adresse publique requise}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?mot de passe requis}
+      GF_USERS_DEFAULT_LANGUAGE: ${GRAFANA_LANGUAGE:-fr-FR}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"
+    networks: [supervision]
+
+networks:
+  supervision:
+    name: supervision
+
+volumes:
+  prometheus:
+  alertmanager:
+  grafana:

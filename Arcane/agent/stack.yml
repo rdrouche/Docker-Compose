@@ -1,0 +1,45 @@
+stack:
+  title: Agent
+  description: À installer sur chaque serveur distant. Le jeton est créé dans le manager. Aucun port à ouvrir.
+
+groups:
+  gen: { label: Général, label_en: General }
+  sec: { label: Secrets, label_en: Secrets }
+  store: { label: Emplacements des données, label_en: Data locations }
+
+vars:
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  ARCANE_TAG:
+    type: text
+    label: "Version de l'image Arcane"
+    label_en: Arcane image tag
+    default: v3
+    group: gen
+  ARCANE_AGENT_TOKEN:
+    type: password
+    label: "Jeton d'inscription"
+    label_en: Enrolment token
+    required: warn
+    group: sec
+  ARCANE_PATH:
+    type: path
+    label: "Dossier d'Arcane"
+    label_en: Arcane folder
+    description: En dehors du dossier des stacks.
+    description_en: Outside the stacks folder.
+    default: /srv/arcane
+    group: store
+  PROJECTS_PATH:
+    type: path
+    label: Dossier de vos stacks
+    label_en: Folder of your stacks
+    default: /containers
+    group: store
+
+override:
+  proxy: false

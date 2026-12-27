@@ -1,0 +1,67 @@
+stack:
+  title: Hub avec SQLite
+  description: "Un seul conteneur, sans base externe. Aucun port publié : joint par le réseau nginx-net, port 8090. Mot de passe admin initial dans les journaux."
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  sec: { label: Secrets, label_en: Secrets }
+
+vars:
+  HUB_TAG:
+    type: text
+    label: "Version de l'image NGX Ops Hub"
+    label_en: NGX Ops Hub image tag
+    default: "1.2.1"
+    group: gen
+  HUB_PUBLIC_BASE_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://hub.domain.tld"
+    group: net
+  HUB_MFA_POLICY:
+    type: select
+    label: Double authentification
+    label_en: Two-factor authentication
+    default: required
+    required: true
+    options:
+      - { value: required, label: Obligatoire, label_en: Required }
+      - { value: optional, label: Facultative, label_en: Optional }
+    group: app
+  HUB_ALLOW_PRIVATE_NETWORKS:
+    type: bool
+    label: Serveurs en adresses privées
+    label_en: Servers on private addresses
+    default: true
+    group: app
+  HUB_SECRET_KEY:
+    type: password
+    label: Clé maîtresse
+    label_en: Master key
+    description: Chiffre les secrets enregistrés. À conserver avec les sauvegardes.
+    description_en: Encrypts stored secrets. Keep it with your backups.
+    required: true
+    gen: hex-32
+    group: sec
+
+templates:
+  - { src: config/hub.yml.tpl, dest: config/hub.yml, mode: "0644" }
+networks:
+  nginx-net:
+    label: Réseau de Nginx
+    label_en: Nginx network
+    description: Partagé avec le reverse proxy
+    description_en: Shared with the reverse proxy
+    create: manual
+    name: nginx-net
+    driver: bridge
+files:
+  dirs:
+    - { path: data, owner: "10001:10001" }
+override:
+  envfiles: false
+web: { service: hub, port: 8090 }

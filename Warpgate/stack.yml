@@ -1,0 +1,72 @@
+app:
+  name: Warpgate
+  description: "Bastion SSH, RDP et HTTP avec enregistrement des sessions. Avant le premier démarrage, lancer une fois : docker compose run --rm setup."
+  tags: [bastion, ssh, rdp, sécurité]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  WARPGATE_TAG:
+    type: text
+    label: "Version de l'image Warpgate"
+    label_en: Warpgate image tag
+    default: "0.32.0"
+    group: gen
+  WARPGATE_DOMAIN:
+    type: domain
+    label: Nom de domaine
+    label_en: Domain name
+    required: true
+    placeholder: bastion.domain.tld
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  WARPGATE_HTTP_PORT:
+    type: port
+    label: Port web (HTTPS)
+    label_en: Web port (HTTPS)
+    default: 8888
+    group: net
+  WARPGATE_SSH_PORT:
+    type: port
+    label: Port SSH
+    label_en: SSH port
+    default: 2222
+    group: net
+  WARPGATE_RDP_PORT:
+    type: port
+    label: Port RDP
+    label_en: RDP port
+    default: 3389
+    group: net
+  WARPGATE_ADMIN_PASSWORD:
+    type: password
+    label: Mot de passe du compte admin
+    label_en: Password of the admin account
+    required: true
+    gen: alpha-24
+    group: admin
+
+files:
+  dirs:
+    - { path: data, owner: "1000:1000" }
+web: { service: warpgate, port: 8888 }

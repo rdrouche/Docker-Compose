@@ -1,0 +1,155 @@
+app:
+  name: OpenProject
+  description: "Gestion de projets : tâches, Gantt, Kanban, wiki et suivi du temps. Prévoir 4 Go de mémoire et plusieurs minutes au premier démarrage. Première connexion : admin / admin."
+  tags: [gestion de projet, collaboration]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+  smtp: { label: E-mail (SMTP), label_en: E-mail (SMTP) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  TAG:
+    type: text
+    label: "Version de l'image OpenProject"
+    label_en: OpenProject image tag
+    default: "18-slim"
+    group: gen
+  POSTGRES_VERSION:
+    type: text
+    label: Version de PostgreSQL
+    label_en: PostgreSQL version
+    default: "18"
+    group: gen
+  OPENPROJECT_HOST__NAME:
+    type: domain
+    label: Nom de domaine
+    label_en: Domain name
+    required: true
+    placeholder: projets.domain.tld
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+  OPENPROJECT_HTTPS:
+    type: bool
+    label: Adresse publique en HTTPS
+    label_en: Public address in HTTPS
+    default: true
+    group: net
+  OPENPROJECT_HSTS:
+    type: bool
+    label: Imposer le HTTPS au navigateur (HSTS)
+    label_en: Force HTTPS in the browser (HSTS)
+    default: true
+    group: net
+  COLLABORATIVE_SCHEME:
+    type: select
+    label: "Protocole de l'édition à plusieurs"
+    label_en: Collaborative editing protocol
+    default: wss
+    required: true
+    options:
+      - { value: wss, label: wss (HTTPS), label_en: wss (HTTPS) }
+      - { value: ws, label: ws (HTTP), label_en: ws (HTTP) }
+    group: net
+  OPENPROJECT_ADDITIONAL__HOST__NAMES:
+    type: text
+    label: Noms internes acceptés
+    label_en: Accepted internal names
+    default: web
+    group: net
+  OPENPROJECT_DEFAULT__LANGUAGE:
+    type: text
+    label: Langue par défaut
+    label_en: Default language
+    default: fr
+    group: app
+  SECRET_KEY_BASE:
+    type: password
+    label: Clé secrète
+    label_en: Secret key
+    required: true
+    gen: hex-32
+    group: sec
+  COLLABORATIVE_SERVER_SECRET:
+    type: password
+    label: "Secret de l'édition à plusieurs"
+    label_en: Collaborative editing secret
+    required: true
+    gen: hex-32
+    group: sec
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: hex-16
+    group: db
+  SMTP_HOST:
+    type: text
+    label: Serveur SMTP
+    label_en: SMTP server
+    default: localhost
+    group: smtp
+  SMTP_PORT:
+    type: port
+    label: Port SMTP
+    label_en: SMTP port
+    default: 587
+    group: smtp
+  SMTP_AUTH:
+    type: select
+    label: Authentification SMTP
+    label_en: SMTP authentication
+    default: plain
+    required: true
+    options:
+      - plain
+      - login
+      - none
+    group: smtp
+  SMTP_USERNAME:
+    type: text
+    label: Utilisateur SMTP
+    label_en: SMTP user
+    default: ""
+    group: smtp
+  SMTP_PASSWORD:
+    type: password
+    label: Mot de passe SMTP
+    label_en: SMTP password
+    default: ""
+    group: smtp
+  SMTP_FROM:
+    type: text
+    label: "Adresse d'expédition"
+    label_en: Sender address
+    default: "openproject@localhost"
+    group: smtp
+
+web: { service: proxy, port: 80 }

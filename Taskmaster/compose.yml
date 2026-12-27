@@ -1,0 +1,73 @@
+services:
+  droits:
+    image: mikaxy/taskmaster:${TASKMASTER_TAG:-1.2.3}
+    user: "0:0"
+    restart: "no"
+    entrypoint: ["chown", "-R", "1000:1000", "/pieces", "/exports"]
+    volumes:
+      - pieces:/pieces
+      - exports:/exports
+
+  app:
+    image: mikaxy/taskmaster:${TASKMASTER_TAG:-1.2.3}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    stop_grace_period: 2m
+    environment:
+      DATABASE_URL: postgresql://taskmaster:${POSTGRES_PASSWORD:?mot de passe requis}@postgres:5432/taskmaster
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+      AUTH_SECRET: ${AUTH_SECRET:?secret requis}
+      BOOTSTRAP_SECRET: ${BOOTSTRAP_SECRET:?secret requis}
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?secret requis}
+      BACKEND_URL: ${TASKMASTER_URL:?adresse publique requise}
+      FRONTEND_URL: ${TASKMASTER_URL}
+      CORS_ORIGIN: ${TASKMASTER_URL}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${TASKMASTER_PORT:-3000}:3000"
+    volumes:
+      - sauvegardes:/app/backups
+      - fichiers:/app/public/uploads
+      - procedures:/app/storage/procedures
+      - preuves:/app/storage/evidence
+      - pieces:/app/storage/todo-attachments
+      - exports:/app/exports
+    depends_on:
+      droits:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:${POSTGRES_TAG:-18-alpine}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_USER: taskmaster
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?mot de passe requis}
+      POSTGRES_DB: taskmaster
+    volumes:
+      - base:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskmaster"]
+      interval: 10s
+
+  redis:
+    image: redis:8.4-alpine
+    restart: ${RESTART_POLICY:-unless-stopped}
+    volumes:
+      - cache:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+
+volumes:
+  base:
+  cache:
+  sauvegardes:
+  fichiers:
+  procedures:
+  preuves:
+  pieces:
+  exports:

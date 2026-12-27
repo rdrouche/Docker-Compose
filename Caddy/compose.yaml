@@ -1,0 +1,23 @@
+services:
+  caddy:
+    image: caddy:${CADDY_TAG:-2.11}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./conf:/etc/caddy
+      - ./site:/srv:ro
+      - donnees:/data
+      - config:/config
+    networks:
+      - web
+
+networks:
+  web:
+    name: web
+
+volumes:
+  donnees:
+  config:

@@ -1,0 +1,18 @@
+services:
+  openbao:
+    image: openbao/openbao:${OPENBAO_TAG:-2.7.4}
+    container_name: openbao
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: server
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200
+    volumes:
+      - ./config:/openbao/config:ro
+      - donnees:/openbao/file
+    cap_add:
+      - IPC_LOCK
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${OPENBAO_PORT:-8200}:8200"
+
+volumes:
+  donnees:

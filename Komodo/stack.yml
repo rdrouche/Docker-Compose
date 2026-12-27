@@ -1,0 +1,22 @@
+app:
+  name: Komodo
+  description: "Gestion de plusieurs serveurs Docker depuis une seule page, avec déploiement depuis Git."
+  tags: [docker, gitops, administration]
+stacks:
+  core: Core (interface)
+  periphery: Periphery (agent)
+
+groups:
+  gen: { label: Général, label_en: General }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen

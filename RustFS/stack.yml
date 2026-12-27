@@ -1,0 +1,22 @@
+app:
+  name: RustFS
+  description: "Stockage objet compatible S3, avec console web. Alternative libre à MinIO."
+  tags: [s3, stockage]
+stacks:
+  simple: Un seul serveur
+  cluster: Cluster de quatre serveurs
+
+groups:
+  gen: { label: Général, label_en: General }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen

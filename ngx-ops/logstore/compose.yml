@@ -1,0 +1,42 @@
+services:
+  logstore-db:
+    image: timescale/timescaledb:2.24.0-pg17
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_DB: logstore
+      POSTGRES_USER: logstore
+      POSTGRES_PASSWORD: ${LOGSTORE_DB_PASSWORD:?mot de passe requis}
+    volumes:
+      - ./db:/var/lib/postgresql/data
+    networks:
+      - interne
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U logstore -d logstore"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  logstore:
+    image: forge.rdr-it.com/ngx-ops/ngx-ops/ngx-ops-logstore:${LOGSTORE_TAG:-1.2.1}
+    container_name: logstore
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      logstore-db:
+        condition: service_healthy
+    environment:
+      LOGSTORE_DATABASE_URL: postgres://logstore:${LOGSTORE_DB_PASSWORD:?mot de passe requis}@logstore-db:5432/logstore?sslmode=disable
+      LOGSTORE_ADMIN_TOKEN: ${LOGSTORE_ADMIN_TOKEN:?jeton requis}
+      LOGSTORE_INSECURE_HTTP: "true"
+      LOGSTORE_IP_MODE: ${LOGSTORE_IP_MODE:-clear}
+      LOGSTORE_RETENTION_DAYS: ${LOGSTORE_RETENTION_DAYS:-14}
+    networks:
+      - interne
+      - nginx-net
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  interne:
+  nginx-net:
+    external: true

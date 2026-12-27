@@ -1,0 +1,33 @@
+services:
+  permissions:
+    image: alpine:3.23
+    user: root
+    restart: "no"
+    network_mode: none
+    volumes:
+      - ./data:/data
+    command: ["sh", "-c", "mkdir -p /data/rustfs0 /data/logs && chown -R 10001:10001 /data/rustfs0 /data/logs"]
+
+  rustfs:
+    image: rustfs/rustfs:${RUSTFS_TAG:-1.0.7}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    security_opt:
+      - "no-new-privileges:true"
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${RUSTFS_API_PORT:-9000}:9000"
+      - "${BIND_IP:-127.0.0.1}:${RUSTFS_CONSOLE_PORT:-9001}:9001"
+    environment:
+      RUSTFS_VOLUMES: /data/rustfs0
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: "*"
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?a definir dans .env}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?a definir dans .env}
+      RUSTFS_OBS_LOGGER_LEVEL: info
+      RUSTFS_OBS_LOG_DIRECTORY: /data/logs
+    volumes:
+      - ./data:/data

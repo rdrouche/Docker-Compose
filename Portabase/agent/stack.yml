@@ -1,0 +1,105 @@
+stack:
+  title: Agent
+  description: À installer sur chaque serveur qui héberge des bases. Le fichier config.json accepte plusieurs bases.
+
+groups:
+  gen: { label: Général, label_en: General }
+  sec: { label: Secrets, label_en: Secrets }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  TZ:
+    type: text
+    label: Fuseau horaire
+    label_en: Time zone
+    default: Europe/Paris
+    group: gen
+  PORTABASE_AGENT_TAG:
+    type: text
+    label: "Version de l'image Portabase Agent"
+    label_en: Portabase Agent image tag
+    default: "1.29.2"
+    group: gen
+  EDGE_KEY:
+    type: password
+    label: "Clé de l'agent"
+    label_en: Agent key
+    description: "Affichée par Portabase à la création de l'agent."
+    description_en: Shown by Portabase when creating the agent.
+    required: warn
+    group: sec
+  DB_NETWORK:
+    type: text
+    label: Réseau Docker de la base
+    label_en: Docker network of the database
+    description: docker network ls
+    description_en: docker network ls
+    required: true
+    placeholder: boutique_default
+    group: net
+  DB_LABEL:
+    type: text
+    label: Nom affiché
+    label_en: Displayed name
+    default: Ma base
+    group: db
+  DB_TYPE:
+    type: select
+    label: Type
+    label_en: Type
+    default: postgresql
+    required: true
+    options:
+      - postgresql
+      - mariadb
+      - mysql
+    group: db
+  DB_HOST:
+    type: text
+    label: Conteneur de la base
+    label_en: Database container
+    required: true
+    placeholder: postgres
+    group: db
+  DB_PORT:
+    type: port
+    label: Port
+    label_en: Port
+    default: 5432
+    group: db
+  DB_NAME:
+    type: text
+    label: Nom de la base
+    label_en: Database name
+    required: true
+    placeholder: boutique
+    group: db
+  DB_USER:
+    type: text
+    label: Utilisateur
+    label_en: User
+    required: true
+    placeholder: boutique
+    group: db
+  DB_PASSWORD:
+    type: password
+    label: Mot de passe
+    label_en: Password
+    required: true
+    group: db
+  DB_ID:
+    type: text
+    label: Identifiant unique
+    label_en: Unique identifier
+    description: "Ne plus le changer : il relie la base à son historique."
+    description_en: "Do not change it: it links the database to its history."
+    required: true
+    gen: uuid
+    group: db
+
+templates:
+  - { src: config.json.tpl, dest: config.json, mode: "0644" }
+override:
+  proxy: false
+  envfiles: false

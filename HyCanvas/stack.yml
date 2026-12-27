@@ -1,0 +1,138 @@
+app:
+  name: HyCanvas
+  description: "Création de visuels en équipe, alternative auto-hébergée à Canva. Créer votre compte, puis désactiver les inscriptions."
+  tags: [design, graphisme, sso]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+  sso: { label: Authentification SSO (facultatif), label_en: SSO authentication (optional) }
+  smtp: { label: E-mail (SMTP), label_en: E-mail (SMTP) }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  HYCANVAS_VERSION:
+    type: text
+    label: "Version de l'image HyCanvas"
+    label_en: HyCanvas image tag
+    default: "0.4.1"
+    group: gen
+  APP_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://hycanvas.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "0.0.0.0"
+    group: net
+  HYCANVAS_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8005
+    group: net
+  AUTH_PASSWORD_SIGNUP_ENABLED:
+    type: bool
+    label: Autoriser les inscriptions
+    label_en: Allow sign-ups
+    description: À désactiver une fois votre compte créé.
+    description_en: Turn it off once your account exists.
+    default: true
+    group: app
+  JWT_SECRET:
+    type: password
+    label: Secret des sessions
+    label_en: Session secret
+    required: true
+    gen: hex-32
+    group: sec
+  AI_SECRET:
+    type: password
+    label: Clé de chiffrement des accès IA
+    label_en: AI credentials encryption key
+    required: true
+    gen: hex-32
+    group: sec
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: hex-24
+    group: db
+  OIDC_ISSUER:
+    type: url
+    label: Émetteur OpenID Connect
+    label_en: OpenID Connect issuer
+    default: ""
+    placeholder: "https://auth.domain.tld/application/o/hycanvas/"
+    group: sso
+  OIDC_CLIENT_ID:
+    type: text
+    label: Client ID
+    label_en: Client ID
+    default: ""
+    group: sso
+  OIDC_CLIENT_SECRET:
+    type: password
+    label: Client secret
+    label_en: Client secret
+    default: ""
+    group: sso
+  OIDC_LABEL:
+    type: text
+    label: Nom affiché sur le bouton
+    label_en: Name shown on the button
+    default: Authentik
+    group: sso
+  SMTP_HOST:
+    type: text
+    label: Serveur SMTP
+    label_en: SMTP server
+    default: ""
+    group: smtp
+  SMTP_PORT:
+    type: port
+    label: Port SMTP
+    label_en: SMTP port
+    default: 587
+    group: smtp
+  SMTP_USERNAME:
+    type: text
+    label: Utilisateur SMTP
+    label_en: SMTP user
+    default: ""
+    group: smtp
+  SMTP_PASSWORD:
+    type: password
+    label: Mot de passe SMTP
+    label_en: SMTP password
+    default: ""
+    group: smtp
+  SMTP_FROM:
+    type: text
+    label: "Adresse d'expédition"
+    label_en: Sender address
+    default: ""
+    group: smtp
+
+web: { service: app, port: 8005 }

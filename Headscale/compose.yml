@@ -1,0 +1,18 @@
+services:
+  headscale:
+    image: docker.io/headscale/headscale:${HEADSCALE_TAG:-0.29.7}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    container_name: headscale
+    read_only: true
+    tmpfs:
+      - /var/run/headscale
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${HEADSCALE_PORT:-8080}:8080"
+      - "127.0.0.1:${HEADSCALE_METRICS_PORT:-9090}:9090"
+      - "${HEADSCALE_STUN_PORT:-3478}:3478/udp"
+    volumes:
+      - ./config:/etc/headscale:ro
+      - ./lib:/var/lib/headscale
+    command: serve
+    healthcheck:
+      test: ["CMD", "headscale", "health"]

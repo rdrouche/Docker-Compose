@@ -1,0 +1,46 @@
+services:
+  traefik:
+    image: traefik:${TRAEFIK_TAG:-v3.7}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      # le dossier, pas un fichier seul : sinon les changements ne sont pas vus
+      - ./dynamique:/etc/traefik/dynamique:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - proxy
+
+  traefik-manager:
+    image: ghcr.io/chr0nzz/traefik-manager:${TRAEFIK_MANAGER_TAG:-1.17.1}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      COOKIE_SECURE: "true"
+      CONFIG_DIR: /app/dynamique
+      TRAEFIK_API_URL: http://traefik:8080
+      DOMAINS: ${DOMAINS:?domaine requis}
+      CERT_RESOLVER: ${CERT_RESOLVER:-none}
+      OIDC_ENABLED: ${OIDC_ENABLED:-false}
+      OIDC_PROVIDER_URL: ${OIDC_PROVIDER_URL:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_REDIRECT_URI: https://${MANAGER_DOMAIN:?domaine requis}/auth/oidc/callback
+      OIDC_DISPLAY_NAME: ${OIDC_DISPLAY_NAME:-Authentik}
+      OIDC_ALLOWED_GROUPS: ${OIDC_ALLOWED_GROUPS:-}
+    volumes:
+      - ./tm/config:/app/config
+      - ./tm/sauvegardes:/app/backups
+      - ./dynamique:/app/dynamique
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.tm.rule: Host(`${MANAGER_DOMAIN}`)
+      traefik.http.routers.tm.entrypoints: websecure
+      traefik.http.services.tm.loadbalancer.server.port: "5000"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

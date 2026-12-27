@@ -1,0 +1,44 @@
+app:
+  name: Unbound
+  description: "Résolveur DNS qui interroge directement les serveurs racine, avec DNSSEC et cache. Ne jamais le rendre joignable depuis Internet."
+  tags: [dns, dnssec]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  UNBOUND_TAG:
+    type: text
+    label: "Version de l'image Unbound"
+    label_en: Unbound image tag
+    default: latest
+    group: gen
+  UNBOUND_IP:
+    type: ip
+    label: "Adresse d'écoute"
+    label_en: Listening address
+    description: Adresse de ce serveur sur le réseau local.
+    description_en: Address of this server on the local network.
+    required: true
+    placeholder: "192.168.1.5"
+    group: net
+  UNBOUND_PORT:
+    type: port
+    label: Port DNS
+    label_en: DNS port
+    default: 53
+    group: net
+
+override:
+  proxy: false

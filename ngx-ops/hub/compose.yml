@@ -1,0 +1,23 @@
+services:
+  hub:
+    image: forge.rdr-it.com/ngx-ops/ngx-ops/ngx-ops-hub:${HUB_TAG:-1.2.1}
+    container_name: ngx-ops-hub
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      HUB_CONFIG: /config/hub.yml
+      HUB_DATA_DIR: /data
+      HUB_SECRET_KEY: ${HUB_SECRET_KEY:?cle requise}
+    volumes:
+      - ./data:/data
+      - ./config:/config:ro
+    networks:
+      - nginx-net
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+
+networks:
+  nginx-net:
+    external: true

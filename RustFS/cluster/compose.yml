@@ -1,0 +1,34 @@
+services:
+  permissions:
+    image: alpine:3.23
+    user: root
+    restart: "no"
+    network_mode: none
+    volumes:
+      - ${DISK_PATH:-/mnt/disque1}:/data/disque1
+    command: ["sh", "-c", "chown 10001:10001 /data/disque1"]
+
+  rustfs:
+    image: rustfs/rustfs:${RUSTFS_TAG:-1.0.7}
+    container_name: rustfs
+    restart: ${RESTART_POLICY:-unless-stopped}
+    network_mode: host
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    security_opt:
+      - "no-new-privileges:true"
+    extra_hosts:
+      - "rustfs1:${RUSTFS1_IP:?adresse requise}"
+      - "rustfs2:${RUSTFS2_IP:?adresse requise}"
+      - "rustfs3:${RUSTFS3_IP:?adresse requise}"
+      - "rustfs4:${RUSTFS4_IP:?adresse requise}"
+    environment:
+      RUSTFS_VOLUMES: "http://rustfs{1...4}:9000/data/disque1"
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?a definir dans .env}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?a definir dans .env}
+    volumes:
+      - ${DISK_PATH:-/mnt/disque1}:/data/disque1

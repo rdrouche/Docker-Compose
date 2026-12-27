@@ -1,0 +1,62 @@
+app:
+  name: step-ca
+  description: "Autorité de certification interne avec ACME : des certificats automatiques pour vos serveurs privés. Annuaire : https://DOMAINE:9000/acme/acme/directory."
+  tags: [certificats, acme, pki]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  sec: { label: Secrets, label_en: Secrets }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  STEP_CA_TAG:
+    type: text
+    label: "Version de l'image step-ca"
+    label_en: step-ca image tag
+    default: latest
+    group: gen
+  STEP_CA_DOMAIN:
+    type: domain
+    label: "Nom de domaine de l'autorité"
+    label_en: Domain name of the authority
+    required: true
+    placeholder: acme.domain.tld
+    group: net
+  STEP_CA_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 9000
+    group: net
+  STEP_CA_NAME:
+    type: text
+    label: "Nom de l'autorité"
+    label_en: Authority name
+    default: ACME-Internal-CA
+    group: app
+  STEP_CA_PASSWORD:
+    type: password
+    label: "Mot de passe de l'autorité"
+    label_en: Authority password
+    description: "Protège les clés. Utilisé au premier démarrage : à garder en lieu sûr."
+    description_en: "Protects the keys. Used at first startup: keep it safe."
+    required: true
+    gen: alpha-40
+    group: sec
+
+files:
+  dirs:
+    - { path: data, owner: "1000:1000" }
+override:
+  proxy: false

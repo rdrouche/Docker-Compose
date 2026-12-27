@@ -1,0 +1,22 @@
+app:
+  name: Beszel
+  description: "Supervision légère de serveurs et de conteneurs : courbes, alertes et historique."
+  tags: [supervision, homelab]
+stacks:
+  hub: Hub (interface)
+  agent: Agent
+
+groups:
+  gen: { label: Général, label_en: General }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen

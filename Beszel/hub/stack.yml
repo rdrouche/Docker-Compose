@@ -1,0 +1,38 @@
+stack:
+  title: Hub (interface)
+  description: "Interface web, à installer une fois. Le premier visiteur crée le compte administrateur."
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+
+vars:
+  BESZEL_TAG:
+    type: text
+    label: "Version de l'image Beszel"
+    label_en: Beszel image tag
+    default: "0.21.2"
+    group: gen
+  APP_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://beszel.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "0.0.0.0"
+    group: net
+  BESZEL_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8090
+    group: net
+
+web: { service: beszel, port: 8090 }

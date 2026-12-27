@@ -6,3 +6,4 @@ stacks:
   adguardhome: AdGuard Home
   dnsproxy: DNS Proxy
   dnsproxyfordocker: DNS Proxy pour Docker
+  adguardhome-sync: AdGuard Home Sync

@@ -1,0 +1,71 @@
+stack:
+  title: Cluster de quatre serveurs
+  description: "À déployer à l'identique sur quatre serveurs, chacun avec un disque XFS dédié. Un serveur peut tomber sans perte."
+
+groups:
+  gen: { label: Général, label_en: General }
+  store: { label: Emplacements des données, label_en: Data locations }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  admin: { label: Compte administrateur, label_en: Administrator account }
+
+vars:
+  RUSTFS_TAG:
+    type: text
+    label: "Version de l'image RustFS"
+    label_en: RustFS image tag
+    default: "1.0.7"
+    group: gen
+  DISK_PATH:
+    type: path
+    label: Point de montage du disque dédié
+    label_en: Mount point of the dedicated disk
+    default: /mnt/disque1
+    group: store
+  RUSTFS1_IP:
+    type: ip
+    label: Adresse du serveur 1
+    label_en: Address of server 1
+    required: true
+    placeholder: "192.168.10.11"
+    group: net
+  RUSTFS2_IP:
+    type: ip
+    label: Adresse du serveur 2
+    label_en: Address of server 2
+    required: true
+    placeholder: "192.168.10.12"
+    group: net
+  RUSTFS3_IP:
+    type: ip
+    label: Adresse du serveur 3
+    label_en: Address of server 3
+    required: true
+    placeholder: "192.168.10.13"
+    group: net
+  RUSTFS4_IP:
+    type: ip
+    label: Adresse du serveur 4
+    label_en: Address of server 4
+    required: true
+    placeholder: "192.168.10.14"
+    group: net
+  RUSTFS_ACCESS_KEY:
+    type: text
+    label: "Identifiant d'accès"
+    label_en: Access key
+    default: rustadmin
+    required: true
+    group: admin
+  RUSTFS_SECRET_KEY:
+    type: password
+    label: Clé secrète
+    label_en: Secret key
+    required: true
+    gen: hex-24
+    group: admin
+
+override:
+  proxy: false
+  ports: false
+  networks: false
+  note: "Le conteneur utilise le réseau de l'hôte (ports 9000 et 9001)"

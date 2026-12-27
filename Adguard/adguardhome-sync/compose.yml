@@ -1,0 +1,9 @@
+services:
+  sync:
+    image: ghcr.io/bakito/adguardhome-sync:${ADH_SYNC_TAG:-v0.10.4}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: run --config /config/adguardhome-sync.yaml
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${ADH_SYNC_PORT:-8033}:8080"
+    volumes:
+      - ./adguardhome-sync.yaml:/config/adguardhome-sync.yaml:ro

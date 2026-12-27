@@ -1,0 +1,89 @@
+services:
+  app-ots:
+    image: onetimesecret/onetimesecret:${OTS_IMAGE_TAG:-v0.27.0}
+    container_name: onetime-app
+    entrypoint: ['./bin/entrypoint.sh']
+    stdin_open: true
+    tty: true
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      maindb:
+        condition: service_healthy
+    environment:
+      RACK_ENV: ${RACK_ENV:-production}
+      VALKEY_URL: redis://:${VALKEY_PASSWORD:?}@maindb:6379/0
+      AUTH_DATABASE_URL: sqlite://data/auth.db
+      AUTHENTICATION_MODE: ${AUTHENTICATION_MODE:-full}
+      SECRET: ${SECRET:?}
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      IDENTIFIER_SECRET: ${IDENTIFIER_SECRET:?}
+      AUTH_SECRET: ${AUTH_SECRET:?}
+      ARGON2_SECRET: ${ARGON2_SECRET:?}
+      ACCOUNT_ID_SECRET: ${ACCOUNT_ID_SECRET:?}
+      # Adresse publique
+      HOST: ${OTS_DOMAIN:?domaine requis}
+      SSL: ${OTS_SSL:-true}
+      TRUSTED_PROXY_ENABLED: ${TRUSTED_PROXY_ENABLED:-true}
+      # Accès
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      AUTH_SIGNUP: ${AUTH_SIGNUP:-false}
+      API_GUEST_CONCEAL: ${API_GUEST:-false}
+      API_GUEST_GENERATE: ${API_GUEST:-false}
+      # Apparence
+      BRAND_PRODUCT_NAME: ${BRAND_PRODUCT_NAME:-One Time Secret}
+      I18N_ENABLED: "true"
+      I18N_DEFAULT_LOCALE: ${I18N_DEFAULT_LOCALE:-fr_FR}
+      # E-mail
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      FROM_EMAIL: ${FROM_EMAIL:-secret@localhost}
+      FROM_NAME: ${BRAND_PRODUCT_NAME:-One Time Secret}
+      # OpenID Connect
+      AUTH_SSO_ENABLED: ${AUTH_SSO_ENABLED:-false}
+      OIDC_DISPLAY_NAME: ${OIDC_DISPLAY_NAME:-Authentik}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${OTS_PORT:-3000}:3000"
+    volumes:
+      - ./ots-data:/app/data
+    networks:
+      - ots
+
+  maindb:
+    image: valkey/valkey:8.1
+    container_name: onetime-maindb
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      - REDISCLI_AUTH=${VALKEY_PASSWORD:?}
+    command: >
+      valkey-server
+      --appendonly yes
+      --appendfilename onetime.aof
+      --appendfsync everysec
+      --dbfilename onetime.rdb
+      --save 157680000 1
+      --bind 0.0.0.0
+      --port 6379
+      --requirepass ${VALKEY_PASSWORD:?}
+      --databases 1
+      --timeout 30
+      --loglevel notice
+      --rdbcompression yes
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    volumes:
+      - ./maindb-data:/data
+    networks:
+      - ots
+
+networks:
+  ots:
+    driver: bridge

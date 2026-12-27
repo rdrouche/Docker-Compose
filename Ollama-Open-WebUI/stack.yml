@@ -1,0 +1,112 @@
+app:
+  name: Ollama et Open WebUI
+  description: "IA locale avec une interface de discussion, sans carte graphique. Télécharger ensuite un modèle : docker compose exec ollama ollama pull NOM."
+  tags: [ia, llm, ollama]
+
+groups:
+  gen: { label: Général, label_en: General }
+  net: { label: Adresse et ports, label_en: Address and ports }
+  app: { label: Application, label_en: Application }
+  sec: { label: Secrets, label_en: Secrets }
+  db: { label: Base de données, label_en: Database }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  OLLAMA_TAG:
+    type: text
+    label: "Version de l'image Ollama"
+    label_en: Ollama image tag
+    default: "0.40.25"
+    group: gen
+  OPEN_WEBUI_TAG:
+    type: text
+    label: "Version de l'image Open WebUI"
+    label_en: Open WebUI image tag
+    default: v0.14.3-slim
+    group: gen
+  WEBUI_URL:
+    type: url
+    label: Adresse publique
+    label_en: Public URL
+    required: true
+    placeholder: "https://ia.domain.tld"
+    group: net
+  BIND_IP:
+    type: ip
+    label: "Adresse d'écoute sur l'hôte"
+    label_en: Listening address on the host
+    description: "127.0.0.1 : accessible seulement depuis le serveur, derrière un reverse proxy. 0.0.0.0 : ouvert au réseau."
+    description_en: "127.0.0.1: only reachable from the server, behind a reverse proxy. 0.0.0.0: open to the network."
+    default: "127.0.0.1"
+    group: net
+  WEBUI_PORT:
+    type: port
+    label: "Port publié sur l'hôte"
+    label_en: Port published on the host
+    default: 8080
+    group: net
+  OLLAMA_CPUS:
+    type: text
+    label: Processeurs pour Ollama
+    label_en: CPUs for Ollama
+    description: Pas plus que le nombre de cœurs du serveur.
+    description_en: No more than the number of server cores.
+    default: "4"
+    group: app
+  OLLAMA_MEMORY:
+    type: text
+    label: Mémoire pour Ollama
+    label_en: Memory for Ollama
+    default: "8g"
+    group: app
+  OLLAMA_CONTEXT_LENGTH:
+    type: number
+    label: Taille du contexte
+    label_en: Context length
+    default: 8192
+    group: app
+  RAG_EMBEDDING_MODEL:
+    type: text
+    label: "Modèle d'analyse des documents"
+    label_en: Document embedding model
+    default: embeddinggemma
+    group: app
+  DEFAULT_LOCALE:
+    type: text
+    label: Langue
+    label_en: Language
+    default: fr-FR
+    group: app
+  ENABLE_SIGNUP:
+    type: bool
+    label: Autoriser les inscriptions
+    label_en: Allow sign-ups
+    description: Le tout premier compte reste possible et devient administrateur.
+    description_en: The very first account is still allowed and becomes administrator.
+    default: false
+    group: app
+  WEBUI_SECRET_KEY:
+    type: password
+    label: Clé secrète
+    label_en: Secret key
+    required: true
+    gen: hex-32
+    group: sec
+  POSTGRES_PASSWORD:
+    type: password
+    label: Mot de passe PostgreSQL
+    label_en: PostgreSQL password
+    required: true
+    gen: hex-24
+    group: db
+
+web: { service: open-webui, port: 8080 }

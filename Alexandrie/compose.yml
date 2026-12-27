@@ -1,0 +1,86 @@
+services:
+  frontend:
+    image: ghcr.io/smaug6739/alexandrie-frontend:${ALEXANDRIE_TAG:-v8.14.4}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on: [backend]
+    environment:
+      PORT: 8200
+      NUXT_PUBLIC_BASE_URL: ${FRONTEND_URL}
+      NUXT_PUBLIC_BASE_API: ${FRONTEND_URL}
+      NUXT_PUBLIC_BASE_CDN: ${CDN_URL}
+      NUXT_PUBLIC_CDN_ENDPOINT: /${S3_BUCKET:-alexandrie}/
+      NUXT_PUBLIC_CONFIG_DISABLE_LANDING_PAGE: "true"
+      NUXT_PUBLIC_CONFIG_DISABLE_SIGNUP_PAGE: ${DISABLE_SIGNUP:-true}
+      NUXT_PUBLIC_CONFIG_OIDC_PROVIDER_AUTO_REDIRECT: ${OIDC_AUTO_REDIRECT:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${FRONTEND_PORT:-8200}:8200"
+
+  backend:
+    image: ghcr.io/smaug6739/alexandrie-backend:${ALEXANDRIE_TAG:-v8.14.4}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      BACKEND_PORT: 8201
+      GIN_MODE: release
+      FRONTEND_URL: ${FRONTEND_URL}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:?requis}
+      ALLOW_UNSECURE: "false"
+      JWT_SECRET: ${JWT_SECRET:?requis}
+      ADMIN_ACCOUNTS: ${ADMIN_ACCOUNTS:-}
+      CONFIG_DISABLE_SIGNUP: ${DISABLE_SIGNUP:-true}
+      CONFIG_DISABLE_NATIVE_LOGIN: ${DISABLE_NATIVE_LOGIN:-false}
+
+      DATABASE_HOST: mysql
+      DATABASE_PORT: 3306
+      DATABASE_NAME: alexandrie
+      DATABASE_USER: alexandrie
+      DATABASE_PASSWORD: ${MYSQL_PASSWORD:?requis}
+
+      MINIO_ENDPOINT: ${S3_ENDPOINT:-rustfs:9000}
+      MINIO_SECURE: ${S3_SECURE:-false}
+      MINIO_PUBLIC_URL: ${CDN_URL}
+      MINIO_ACCESSKEY: ${S3_ACCESS_KEY:-alexandrie}
+      MINIO_SECRETKEY: ${S3_SECRET_KEY:?requis}
+      MINIO_BUCKET: ${S3_BUCKET:-alexandrie}
+
+      OIDC_1_PROVIDER_NAME: Authentik
+      OIDC_1_CONFIG_URL: ${OIDC_CONFIG_URL:-}
+      OIDC_1_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_1_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${BACKEND_PORT:-8201}:8201"
+
+  mysql:
+    image: mysql:${MYSQL_TAG:-8.4}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?requis}
+      MYSQL_DATABASE: alexandrie
+      MYSQL_USER: alexandrie
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?requis}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -ualexandrie -p$$MYSQL_PASSWORD -e 'SELECT 1' alexandrie"]
+      interval: 10s
+      retries: 10
+      start_period: 60s
+
+  rustfs:
+    image: rustfs/rustfs:${RUSTFS_TAG:-1.0.7}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-alexandrie}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?requis}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - rustfs:/data
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${S3_PORT:-9000}:9000"
+
+volumes:
+  mysql:
+  rustfs:

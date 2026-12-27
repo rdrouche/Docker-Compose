@@ -1,0 +1,68 @@
+app:
+  name: Forgejo Runner
+  description: "Exécuteur pour Forgejo Actions. Il pilote le Docker de l'hôte : à réserver à des dépôts et des utilisateurs de confiance."
+  tags: [forgejo, ci/cd]
+
+groups:
+  gen: { label: Général, label_en: General }
+  app: { label: Application, label_en: Application }
+
+vars:
+  RESTART_POLICY:
+    type: select
+    label: Politique de redémarrage
+    label_en: Restart policy
+    default: unless-stopped
+    required: true
+    options:
+      - always
+      - unless-stopped
+    group: gen
+  RUNNER_TAG:
+    type: text
+    label: "Version de l'image Forgejo Runner"
+    label_en: Forgejo Runner image tag
+    default: "13"
+    group: gen
+  RUNNER_CONTAINER_NAME:
+    type: text
+    label: Nom du conteneur
+    label_en: Container name
+    default: forgejo-runner-1
+    group: gen
+  FORGEJO_URL:
+    type: url
+    label: Adresse de Forgejo
+    label_en: Forgejo URL
+    required: true
+    placeholder: "https://git.domain.tld"
+    group: app
+  RUNNER_UUID:
+    type: text
+    label: "Identifiant (uuid) de l'exécuteur"
+    label_en: Runner identifier (uuid)
+    description: Administration du site → Actions → Exécuteurs → Créer.
+    description_en: Site administration → Actions → Runners → Create.
+    required: warn
+    group: app
+  RUNNER_TOKEN:
+    type: password
+    label: "Jeton de l'exécuteur"
+    label_en: Runner token
+    description: Affiché une seule fois à la création.
+    description_en: "Shown only once, at creation."
+    required: warn
+    group: app
+  RUNNER_CAPACITY:
+    type: number
+    label: Tâches simultanées
+    label_en: Simultaneous jobs
+    default: 1
+    min: 1
+    group: app
+
+templates:
+  - { src: data/runner-config.yml.tpl, dest: data/runner-config.yml, mode: "0600" }
+override:
+  proxy: false
+  envfiles: false
